@@ -7,7 +7,9 @@
 - **Categoría:** Libros y referencia.
 - **Etiquetas:** lector, PDF, EPUB, cómics, manga.
 - **Email de contacto:** drenepiedra@gmail.com
-- **Política de privacidad:** pendiente de publicar (ver `PRIVACY-POLICY-HOSTING.md`).
+- **Política de privacidad:** https://drenepiedra.github.io/manga-reader-legal/privacy.html
+- **Soporte:** https://drenepiedra.github.io/manga-reader-legal/support.html
+- **Términos:** https://drenepiedra.github.io/manga-reader-legal/terms.html
 - **Sitio web:** opcional; puede ser la página del repositorio.
 - **Países:** todos, salvo que quieras restringir por derechos de contenido.
 

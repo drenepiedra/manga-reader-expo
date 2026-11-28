@@ -1,75 +1,68 @@
-# Publicar la política de privacidad y las páginas legales
+# Páginas legales públicas
 
-Las tiendas exigen una **URL pública** de política de privacidad. La app ya incluye una copia
-local en Ajustes → Privacidad, pero la tienda necesita además una URL accesible sin login.
+Las páginas ya están publicadas en un repositorio público separado, para que la app pueda seguir
+siendo privada y la política sea accesible sin login:
 
-## Opción 1. Publicar la app web
+- **Privacidad:** https://drenepiedra.github.io/manga-reader-legal/privacy.html
+- **Términos:** https://drenepiedra.github.io/manga-reader-legal/terms.html
+- **Soporte:** https://drenepiedra.github.io/manga-reader-legal/support.html
+- **Índice:** https://drenepiedra.github.io/manga-reader-legal/
 
-Las páginas están en `public/legal/` y el build web las copia a `dist/legal/`. Si publicas el
-build web en Netlify, Vercel, Cloudflare Pages o cualquier hosting estático, las URLs serán:
+Repositorio: https://github.com/drenepiedra/manga-reader-legal
 
-```
-https://TU-DOMINIO/legal/privacy.html
-https://TU-DOMINIO/legal/terms.html
-https://TU-DOMINIO/legal/support.html
-```
+La app también muestra esta información **sin conexión** en Ajustes → Privacidad y términos, y
+tiene un botón "Ver en el navegador" que abre la versión pública.
 
-Pasos:
+## Comprobar
+
+- Abre las tres URLs en una ventana de incógnito y desde el móvil.
+- Comprueba que no hay login, paywall ni errores 404.
+- Comprueba que el certificado es HTTPS válido.
+- La fuente de las páginas está en el repositorio público; no contiene código de la app.
+
+## Actualizar el contenido legal
+
+1. Edita `src/legalContent.json` en el proyecto de la app.
+2. Ejecuta:
 
 ```bash
 node scripts/generate-legal.mjs
-npx expo export --platform web
 ```
 
-Sube la carpeta `dist` al hosting. Comprueba las tres URLs en una ventana de incógnito y desde el
-móvil. La URL de privacidad que va en las tiendas es la de `privacy.html`.
+3. Clona o actualiza el repositorio legal y copia los cuatro HTML:
 
-## Opción 2. GitHub Pages (solo páginas legales)
-
-El repositorio incluye `.github/workflows/pages.yml`, que publica únicamente `public/legal/`.
-
-1. En GitHub, abre **Settings → Pages** y elige **Source: GitHub Actions**.
-2. Si el repositorio es privado, GitHub Pages puede requerir un plan de pago. Si no está
-   disponible, usa la opción 1 o crea un repositorio público solo con las páginas legales.
-3. Ejecuta el workflow **Deploy legal pages** (o haz push de un cambio en `public/legal`).
-4. La URL será:
-
-```
-https://drenepiedra.github.io/manga-reader-expo/
+```bash
+git clone https://github.com/drenepiedra/manga-reader-legal.git
+cp public/legal/index.html public/legal/privacy.html public/legal/terms.html public/legal/support.html manga-reader-legal/
+cd manga-reader-legal
+git add .
+git commit -m "docs: actualizar páginas legales"
+git push
 ```
 
-La política quedará en:
+4. GitHub Pages reconstruye el sitio automáticamente desde la rama `main`.
+5. Comprueba las URLs y actualiza la fecha de entrada en vigor si cambió.
 
-```
-https://drenepiedra.github.io/manga-reader-expo/privacy.html
-```
+> El workflow `.github/workflows/pages.yml` se eliminó del repositorio de la app porque GitHub
+> Pages para repositorios privados requiere un plan de pago. El sitio legal vive en el repositorio
+> público independiente.
 
-## Opción 3. Netlify Drop (sin cuenta)
+## Configurar en las tiendas
 
-1. Ejecuta `node scripts/generate-legal.mjs`.
-2. Arrastra la carpeta `public/legal` a https://app.netlify.com/drop.
-3. Copia la URL que te da Netlify; las páginas quedan en la raíz.
+- **App Store Connect:** Información de la app → URL de privacidad:
+  `https://drenepiedra.github.io/manga-reader-legal/privacy.html`
+- **App Store Connect:** URL de soporte:
+  `https://drenepiedra.github.io/manga-reader-legal/support.html`
+- **Play Console:** Contenido de la app → Política de privacidad:
+  `https://drenepiedra.github.io/manga-reader-legal/privacy.html`
 
-## Después de publicar
+## Correo de contacto
 
-- [ ] Abre `privacy.html` en incógnito y desde el móvil.
-- [ ] Comprueba que no hay login, paywall ni errores 404.
-- [ ] Copia la URL en **App Store Connect → App Privacy → Privacy Policy URL**.
-- [ ] Copia la URL en **Play Console → Contenido de la app → Política de privacidad**.
-- [ ] Copia la URL de soporte en **App Store Connect → Información de la app**.
-- [ ] Actualiza `store/APP-STORE.md` y `store/GOOGLE-PLAY.md` si quieres dejar la URL escrita.
-- [ ] Revisa que la fecha de entrada en vigor sea correcta.
+La política muestra `drenepiedra@gmail.com`. Si no quieres que ese correo sea público:
 
-## Si cambias el contenido legal
-
-1. Edita `src/legalContent.json`.
+1. Cambia `contactEmail` en `src/legalContent.json` por un correo de soporte dedicado.
 2. Ejecuta `node scripts/generate-legal.mjs`.
-3. Haz commit de `public/legal/`.
-4. Vuelve a publicar (el workflow de Pages lo hace en cada push que toque esas rutas).
-5. Actualiza la fecha de entrada en vigor en el JSON.
+3. Vuelve a publicar las páginas en el repositorio legal.
+4. Actualiza la ficha de las tiendas si el correo aparece allí.
 
-## Nota sobre el correo
-
-La política muestra `drenepiedra@gmail.com`. Si no quieres que el correo sea público, cambia el
-campo `contactEmail` en `src/legalContent.json` por un correo de soporte dedicado y vuelve a
-generar las páginas. No dejes un correo inventado: la tienda y los usuarios deben poder contactar.
+No dejes un correo inventado: la tienda y los usuarios deben poder contactar.

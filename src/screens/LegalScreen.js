@@ -18,6 +18,15 @@ export default function LegalScreen({ t, section = 'privacy', onBack }) {
     }
   };
 
+  const openPublicPage = async () => {
+    const url = `${legal.publicBaseUrl}/${section}.html`;
+    try {
+      await Linking.openURL(url);
+    } catch (error) {
+      notify('No se pudo abrir el navegador', url);
+    }
+  };
+
   return (
     <View style={styles.flex}>
       <View
@@ -46,6 +55,18 @@ export default function LegalScreen({ t, section = 'privacy', onBack }) {
             Esta información está disponible sin conexión dentro de la app. La misma política se
             publica en la página legal de la aplicación para las tiendas.
           </Text>
+          <Pressable
+            onPress={openPublicPage}
+            accessibilityRole="button"
+            accessibilityLabel="Abrir la versión pública en el navegador"
+            style={({ pressed }) => [
+              styles.publicBtn,
+              { backgroundColor: t.bg, opacity: pressed ? 0.7 : 1 },
+            ]}
+          >
+            <Ionicons name="open-outline" size={15} color={t.text} />
+            <Text style={[styles.publicText, { color: t.text }]}>Ver en el navegador</Text>
+          </Pressable>
         </View>
 
         {document.sections.map((item) => (
@@ -108,6 +129,16 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   noticeText: { fontSize: 12.5, lineHeight: 18, flex: 1 },
+  publicBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+    marginLeft: 2,
+  },
+  publicText: { fontSize: 12, fontWeight: '700' },
   section: { paddingTop: 16 },
   heading: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
   body: { fontSize: 14.5, lineHeight: 22 },

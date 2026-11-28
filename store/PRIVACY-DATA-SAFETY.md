@@ -45,7 +45,7 @@ Si App Store Connect pregunta por datos de "Files & Docs", la respuesta correcta
 - `expo-file-system`: almacenamiento local.
 - `expo-document-picker`: selector del sistema; no accede a archivos que el usuario no elija.
 - `expo-keep-awake`: mantiene la pantalla encendida durante la lectura.
-- `expo-sharing` (si se añade): abre el PDF en otra app, acción iniciada por el usuario.
+- `expo-sharing`: abre el PDF en otro visor, acción iniciada por el usuario.
 - JSZip, PDF.js, unrar-js y UnRAR: procesan archivos localmente; no hacen peticiones de red.
 
 Ninguno envía datos a un servidor en esta configuración.

@@ -61,8 +61,9 @@ La aplicación no incluye mangas, libros ni ningún contenido. Debes usar archiv
 
 ## URLs
 
-- **URL de soporte:** pendiente de publicar (ver `PRIVACY-POLICY-HOSTING.md`).
-- **URL de privacidad:** pendiente de publicar. Debe ser la misma que el enlace de la app.
+- **URL de soporte:** https://drenepiedra.github.io/manga-reader-legal/support.html
+- **URL de privacidad:** https://drenepiedra.github.io/manga-reader-legal/privacy.html
+- **URL de términos:** https://drenepiedra.github.io/manga-reader-legal/terms.html
 - **URL de marketing:** opcional; puede ser la página principal del proyecto.
 
 ## Clasificación por edad

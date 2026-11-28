@@ -45,9 +45,11 @@ La app está preparada para App Store y Google Play:
 - Cumplimiento de exportación iOS.
 - Textos, notas de revisión y checklist en [`store/`](./store/).
 
-Antes de enviar, completa lo que depende de tus cuentas: publicar la URL de privacidad, capturas,
-age rating, Data Safety, prueba cerrada de 12 testers (cuenta personal de Play) y DSA trader
-status. Ver `store/RELEASE-CHECKLIST.md`.
+Antes de enviar, completa lo que depende de tus cuentas: capturas, age rating, Data Safety, prueba
+cerrada de 12 testers (cuenta personal de Play) y DSA trader status. Ver
+`store/RELEASE-CHECKLIST.md`.
+
+Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 
 ## Formatos compatibles
 
@@ -134,11 +136,15 @@ invalidar la caché anterior.
 - `src/format.js`: detección de formatos y metadatos de cada uno.
 - `src/lib/`: lectores de EPUB, DOCX, DOC, CBZ, CBR, PDF.js y utilidades de bytes/HTML.
 - `src/readers/`: visores web/móvil para HTML, PDF y páginas con zoom.
-- `src/screens/`: Biblioteca, Serie, Lector y Ajustes.
+- `src/screens/`: Biblioteca, Serie, Lector, Ajustes y Legal.
 - `src/components/`: portada, hojas modales, barra de pestañas, botones y arrastrar y soltar.
 - `public/unrar/`: motor WebAssembly de UnRAR para CBR (web).
 - `public/pdf/`: PDF.js, usado para el visor y las portadas de PDF.
 - `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`: PWA.
+- `public/legal/`: páginas públicas de privacidad, términos y soporte.
+- `plugins/`: plugin de permisos del manifiesto Android.
+- `scripts/`: generación de páginas legales, archivos de ejemplo y pruebas smoke.
+- `store/`: textos para App Store/Play, Data Safety, capturas, notas de revisión y checklist.
 
 ## Créditos
 

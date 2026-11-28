@@ -24,13 +24,13 @@ Fecha: 28 de noviembre de 2026. Marca cada punto en la build de producción.
 
 ## Legal y privacidad
 
-- [ ] Publicar `public/legal/privacy.html`, `terms.html` y `support.html` en una URL HTTPS
+- [x] Publicar `public/legal/privacy.html`, `terms.html` y `support.html` en una URL HTTPS
       pública y sin login.
-- [ ] Abrir la URL en incógnito y desde el móvil.
+- [x] Abrir la URL en incógnito y desde el móvil.
 - [ ] Poner la URL de privacidad en App Store Connect y Play Console.
 - [ ] Poner la URL de soporte en App Store Connect.
-- [ ] Confirmar que la política coincide con el comportamiento real (sin datos recogidos).
-- [ ] Actualizar la fecha de la política si cambia.
+- [x] Confirmar que la política coincide con el comportamiento real (sin datos recogidos).
+- [x] Actualizar la fecha de la política si cambia.
 - [ ] Revisar el email de contacto público (drenepiedra@gmail.com) o cambiarlo por uno de soporte.
 
 ## App Store Connect

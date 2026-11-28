@@ -2,6 +2,7 @@
   "appName": "Manga Reader",
   "developer": "Dann (drenepiedra)",
   "contactEmail": "drenepiedra@gmail.com",
+  "publicBaseUrl": "https://drenepiedra.github.io/manga-reader-legal",
   "effectiveDate": "28 de noviembre de 2026",
   "privacy": {
     "title": "Política de privacidad",
