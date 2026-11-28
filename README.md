@@ -1,0 +1,116 @@
+# Manga Reader (Expo)
+
+Lector local de mangas y documentos para web y móvil. Usa Expo SDK 52.
+
+## Probar
+
+```bash
+npm install
+npm run web
+```
+
+Abre `http://localhost:8081`. Para móvil:
+
+```bash
+npm start
+```
+
+y escanea el código QR con **Expo Go**, o pulsa `i` / `a` para el simulador.
+
+## Formatos compatibles
+
+| Formato | Web | Móvil | Notas |
+| --- | --- | --- | --- |
+| PDF | ✅ | Aviso | Visor propio con PDF.js: páginas, zoom y progreso. |
+| EPUB | ✅ | ✅ | Capítulos, estilos e imágenes. En móvil se muestra el texto. |
+| DOCX | ✅ | ✅ | Texto e imágenes del documento. |
+| DOC | ✅ | ✅ | Word 97-2003: texto extraído (sin diseño). |
+| TXT | ✅ | ✅ | UTF-8 / UTF-16 con detección automática. |
+| CBZ | ✅ | ✅ | ZIP de imágenes, orden natural de páginas. |
+| CBR | ✅ | RAR4 | Web: motor RAR (RAR4/RAR5). Móvil: respaldo RAR4. |
+| JPG/PNG/WEBP/GIF | ✅ | ✅ | Varias imágenes seleccionadas se agrupan en un manga. |
+
+### Notas sobre CBR
+
+- Se detecta el contenido real: un `.cbr` que en realidad sea un ZIP se abre como CBZ, y un
+  `.cbz` que sea RAR se abre como CBR.
+- También se aceptan imágenes sin extensión dentro del archivo (se detectan por sus bytes).
+- En web se usa un motor RAR WebAssembly que soporta RAR4 y RAR5. Si Brave bloquea WebAssembly
+  (Escudos muy estrictos), se intenta el motor JavaScript puro, que cubre RAR4.
+- No se pueden abrir RAR cifrados con contraseña ni archivos divididos en partes (`part1`, `part2`…).
+
+## Lectura
+
+- **Progreso real** en todos los formatos: página en PDF y cómics, porcentaje de scroll en
+  EPUB/DOCX/DOC/TXT. El botón **Continuar** vuelve a la última posición.
+- **Visor PDF propio** con navegación por páginas, zoom (50–300 %), paneo y atajos de teclado.
+- **Zoom y paneo** en cómics e imágenes en modo páginas.
+- **Página doble** para cómics en pantallas anchas (se activa en el lector o en Ajustes).
+- **Modo vertical** continuo para webtoons.
+- **Temas de lectura** claro, sepia y oscuro, y **tamaño de texto** para EPUB/DOCX/DOC/TXT.
+- **Caché de páginas** de CBZ/CBR: la primera apertura extrae las imágenes y las guarda; las
+  siguientes son mucho más rápidas. Ocupa espacio adicional en el dispositivo (se borra al
+  eliminar el archivo).
+
+## Biblioteca
+
+- **Portadas reales** de cada archivo, generadas y guardadas localmente.
+- **Ordenar** por recientes, título, tamaño o formato.
+- **Filtrar** por favoritos, cómic, PDF, EPUB, documentos, imágenes y colecciones.
+- **Favoritos**.
+- **Colecciones** propias para agrupar archivos.
+- **Series**: lee `ComicInfo.xml` (serie, volumen, autor, año, sinopsis) y agrupa los volúmenes
+  de una misma serie. También deduce la serie desde nombres como `One Piece v01`.
+- **Selección múltiple** para eliminar varios archivos a la vez.
+- **Información** de cada archivo: formato, tamaño, metadatos del cómic y sinopsis.
+
+Las portadas se generan una sola vez y se conservan al recargar. Al eliminar un archivo también se
+eliminan su portada y sus páginas cacheadas.
+
+## Cómo cargar archivos locales
+
+- Pulsa **Importar** en la biblioteca y elige uno o varios archivos.
+- En la web también puedes **arrastrar y soltar** archivos sobre la biblioteca.
+- Los archivos se guardan en el dispositivo (IndexedDB en web, sistema de archivos en móvil), así
+  que siguen disponibles al recargar la app. Nada se sube a Internet.
+- Para gestionar un archivo usa el botón **⋯** de su portada (leer, favorito, colección,
+  información, eliminar) o mantén pulsada la portada.
+- El botón **⋯** de la cabecera permite ordenar, agrupar por series, seleccionar varios o crear
+  colecciones.
+
+## PWA y uso offline (web)
+
+La app se puede instalar y abrir sin conexión. El service worker solo se registra en la build de
+producción para no cachear el servidor de desarrollo:
+
+```bash
+npx expo export --platform web
+npx serve dist
+```
+
+Abre la URL que indique `serve`, instala la app desde el navegador y, tras una primera visita
+completa, funcionará offline. Si publicas cambios, cambia `CACHE_NAME` en `public/sw.js` para
+invalidar la caché anterior.
+
+## Estructura
+
+- `App.js`: estado global (biblioteca, progreso, colecciones y ajustes) y navegación por pila.
+- `src/importer.js`: importación, agrupación de imágenes y almacenamiento de archivos.
+- `src/covers.js`: generación y caché de portadas.
+- `src/pageCache.js`: caché de páginas extraídas de CBZ/CBR.
+- `src/metadata.js`: lectura de `ComicInfo.xml` y serie deducida.
+- `src/format.js`: detección de formatos y metadatos de cada uno.
+- `src/lib/`: lectores de EPUB, DOCX, DOC, CBZ, CBR, PDF.js y utilidades de bytes/HTML.
+- `src/readers/`: visores web/móvil para HTML, PDF y páginas con zoom.
+- `src/screens/`: Biblioteca, Serie, Lector y Ajustes.
+- `src/components/`: portada, hojas modales, barra de pestañas, botones y arrastrar y soltar.
+- `public/unrar/`: motor WebAssembly de UnRAR para CBR (web).
+- `public/pdf/`: PDF.js, usado para el visor y las portadas de PDF.
+- `public/sw.js`, `public/manifest.webmanifest`, `public/icons/`: PWA.
+
+## Créditos
+
+- Descompresor RAR puro en JS: [unrar-js](https://github.com/kaeff/unrar.js) (MIT), port de bitjs.
+- Motor RAR WebAssembly: [@unrar-browser/core](https://github.com/DavidKk/unrar-browser-wasm) (MIT).
+- PDF.js: [Mozilla](https://mozilla.github.io/pdf.js/) (Apache 2.0), visor y portadas de PDF.
+- JSZip: [Stuk/jszip](https://github.com/Stuk/jszip) (MIT), para CBZ/EPUB/DOCX.
