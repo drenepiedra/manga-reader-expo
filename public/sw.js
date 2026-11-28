@@ -3,7 +3,7 @@
    - Recursos estáticos: caché primero (los bundles de Expo llevan hash).
    Cambia CACHE_NAME al publicar una versión nueva. */
 
-const CACHE_NAME = 'manga-reader-v1';
+const CACHE_NAME = 'manga-reader-v2';
 const SCOPE = new URL('./', self.location.href);
 const INDEX = SCOPE.href;
 
