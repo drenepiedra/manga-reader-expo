@@ -12,12 +12,10 @@ revisor puede importar cualquier archivo propio o los ejemplos adjuntos.
 ## Ruta de prueba
 
 1. Abre la app. Verás la biblioteca vacía y el botón **Importar**.
-2. Pulsa **Importar** y elige uno o varios archivos (o arrastra archivos si usas la versión de
-   escritorio).
+2. Pulsa **Importar** y elige uno o varios archivos.
 3. La portada aparece en la tarjeta. Toca la tarjeta para abrir el lector.
 4. Prueba:
-   - **PDF**: se abre con el visor de PDF del dispositivo mediante el botón **Abrir PDF** (en
-     móvil) o con el visor integrado (en escritorio).
+   - **PDF**: se abre con el visor de PDF del dispositivo mediante el botón **Abrir PDF**.
    - **EPUB/DOCX/DOC/TXT**: lectura con temas claro, sepia y oscuro y tamaño de texto en Ajustes.
    - **CBZ/CBR**: páginas con zoom, paneo, modo vertical y página doble; usa las flechas del pie.
    - **Series**: importa dos CBZ con el mismo `ComicInfo.xml`; aparecerán agrupados y podrás abrir
@@ -47,10 +45,8 @@ No están incluidos en la build; son para adjuntarlos o enlazarlos en la revisi�
 
 ## Limitaciones conocidas
 
-- En móvil, el PDF se abre en el visor del dispositivo; el visor integrado está en la versión de
-  escritorio.
-- En móvil, EPUB/DOCX se muestran como texto; las imágenes de esos documentos se ven en la
-  versión de escritorio.
+- En móvil, el PDF se abre en el visor del dispositivo.
+- En móvil, EPUB/DOCX se muestran como texto.
 - CBR en móvil admite RAR4. RAR5, RAR con contraseña y archivos divididos en partes no se pueden
   abrir; se recomienda CBZ.
 - No hay sincronización en la nube.

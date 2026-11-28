@@ -46,7 +46,6 @@ LECTURA
 • Temas de lectura y tamaño de texto.
 • Zoom y página doble en cómics.
 • Modo vertical continuo para webtoons.
-• Atajos de teclado en la versión de escritorio.
 
 PRIVACIDAD
 • Sin cuentas, sin anuncios, sin analítica y sin rastreo.
