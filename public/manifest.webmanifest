@@ -1,0 +1,27 @@
+{
+  "name": "Manga Reader",
+  "short_name": "Manga",
+  "description": "Lector local de mangas y documentos: PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#111114",
+  "categories": ["books", "entertainment"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
