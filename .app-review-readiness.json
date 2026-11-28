@@ -1,0 +1,21 @@
+{
+  "build": "1.0.0 (1)",
+  "checked_on": "2026-11-28",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "n/a",
+    "review_notes": "pass",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "La app no tiene cuentas ni inicio de sesion; todas las funciones son locales y estan disponibles sin registro.",
+    "live_backend": "La app es 100% local: no usa backend ni realiza peticiones de red.",
+    "account_deletion_device_test": "No hay cuentas. El usuario elimina archivos, portadas y cache desde la biblioteca, y el historial desde Ajustes; al desinstalar se borran los datos locales.",
+    "iap_reachable_by_reviewer": "La app no tiene compras integradas ni suscripciones.",
+    "screenshots_match_build": "Pendiente de capturar en la build final de produccion (EAS) para iPhone 6.9, 6.5 y 5.5, y capturas de telefono/tablet para Play."
+  }
+}

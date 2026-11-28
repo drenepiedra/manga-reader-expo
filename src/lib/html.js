@@ -107,14 +107,22 @@ const BASE_STYLES = `
 `;
 
 export function wrapHtmlDocument(body, title = '') {
+  const safeBody = String(body || '')
+    // Enlaces externos: se conserva el texto, pero no la navegación.
+    .replace(/\s(href|target|rel)\s*=\s*("[^"]*"|'[^']*')/gi, '')
+    // Nada de formularios, marcos, objetos ni metas dentro del documento.
+    .replace(/<(iframe|object|embed|form|input|button|textarea|select)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(iframe|object|embed|form|input|button|textarea|select|meta|base|link)\b[^>]*\/?>/gi, '');
+
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; media-src data: blob:; script-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'; worker-src 'none'" />
 <title>${escapeHtml(title)}</title>
 <style>${BASE_STYLES}</style>
 </head>
-<body>${body || ''}</body>
+<body>${safeBody}</body>
 </html>`;
 }

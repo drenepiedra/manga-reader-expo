@@ -43,7 +43,7 @@ function loadEngine() {
     script.src = new URL('unrar/unrar.js', document.baseURI).href;
     script.async = true;
     script.onload = start;
-    script.onerror = () => reject(new Error('No se pudo cargar el motor RAR de la web.'));
+    script.onerror = () => reject(new Error('No se pudo cargar el motor RAR.'));
     document.head.appendChild(script);
   });
 

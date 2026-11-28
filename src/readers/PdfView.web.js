@@ -17,6 +17,7 @@ export default function PdfView({ doc, t, initialPage = 0, onPageChange }) {
   const [numPages, setNumPages] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [viewport, setViewport] = useState({ width: 0, height: 0 });
+  const [pageText, setPageText] = useState('');
 
   const pdfRef = useRef(null);
   const canvasRef = useRef(null);
@@ -82,6 +83,7 @@ export default function PdfView({ doc, t, initialPage = 0, onPageChange }) {
 
     const renderPage = async () => {
       try {
+        setPageText('');
         if (renderRef.current) {
           try {
             renderRef.current.cancel();
@@ -118,7 +120,23 @@ export default function PdfView({ doc, t, initialPage = 0, onPageChange }) {
         });
         renderRef.current = task;
         await task.promise;
-        if (!cancelled) renderRef.current = null;
+        if (!cancelled) {
+          renderRef.current = null;
+          try {
+            const textContent = await pdfPage.getTextContent();
+            if (!cancelled) {
+              setPageText(
+                textContent.items
+                  .map((item) => item.str || '')
+                  .join(' ')
+                  .replace(/\s+/g, ' ')
+                  .trim()
+              );
+            }
+          } catch (textError) {
+            // Un PDF escaneado puede no tener capa de texto.
+          }
+        }
       } catch (renderError) {
         if (!cancelled && renderError && renderError.name !== 'RenderingCancelledException') {
           // Si falla una página concreta, se mantiene la anterior en pantalla.
@@ -221,10 +239,14 @@ export default function PdfView({ doc, t, initialPage = 0, onPageChange }) {
             bottom: 0,
             overflow: 'auto',
           }}
+          role="document"
+          tabIndex={0}
+          aria-label={`Página ${page} de ${numPages}. ${pageText || 'Sin texto accesible.'}`}
         >
           <div style={{ width: 'fit-content', margin: '0 auto', padding: 8 }}>
             <canvas
               ref={canvasRef}
+              aria-hidden="true"
               style={{
                 display: 'block',
                 backgroundColor: '#ffffff',
@@ -232,6 +254,18 @@ export default function PdfView({ doc, t, initialPage = 0, onPageChange }) {
               }}
             />
           </div>
+          <p
+            style={{
+              position: 'absolute',
+              width: 1,
+              height: 1,
+              overflow: 'hidden',
+              clip: 'rect(0 0 0 0)',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {pageText}
+          </p>
         </div>
       </View>
 

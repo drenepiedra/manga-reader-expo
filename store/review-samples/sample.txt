@@ -1,0 +1,8 @@
+Manga Reader - archivo de ejemplo
+
+Este TXT es original y sirve para probar la app.
+No contiene material de terceros.
+
+Puedes cambiar el tema de lectura, el tamaño de texto, desplazarte y cerrar; el progreso se guarda y se restaura al volver a abrir el archivo.
+
+Formatos compatibles: PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes.

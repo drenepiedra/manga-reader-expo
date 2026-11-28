@@ -80,6 +80,22 @@ export async function deleteFile(key) {
   await runTransaction(db, 'readwrite', (store) => store.delete(key));
 }
 
+// Datos derivados y regenerables (portadas y caché de páginas). En web se
+// guardan en el mismo IndexedDB, pero con un prefijo distinto.
+const CACHE_PREFIX = 'cache:';
+
+export function putCacheFile(key, bytes) {
+  return putFile(`${CACHE_PREFIX}${key}`, bytes);
+}
+
+export function getCacheFile(key) {
+  return getFile(`${CACHE_PREFIX}${key}`);
+}
+
+export function deleteCacheFile(key) {
+  return deleteFile(`${CACHE_PREFIX}${key}`);
+}
+
 export async function bytesFromUri(uri) {
   const response = await fetch(uri);
   if (!response.ok && !String(uri).startsWith('data:')) {

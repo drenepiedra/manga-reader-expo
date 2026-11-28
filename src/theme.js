@@ -3,7 +3,7 @@ export const THEMES = {
     bg: '#ffffff',
     surface: '#f2f2f7',
     text: '#000000',
-    muted: '#8e8e93',
+    muted: '#5f5f66',
     line: '#e5e5ea',
     accent: '#000000',
     accentText: '#ffffff',

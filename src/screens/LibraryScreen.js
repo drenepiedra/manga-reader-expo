@@ -46,6 +46,8 @@ function SheetRow({ t, icon, label, value, onPress, right, danger, last }) {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
       style={[
         styles.sheetRow,
         !last && { borderBottomColor: t.line, borderBottomWidth: StyleSheet.hairlineWidth },
@@ -339,6 +341,14 @@ export default function LibraryScreen({
         onLongPress={() => {
           if (!selectMode) setSheet({ type: 'actions', doc });
         }}
+        accessibilityRole="button"
+        accessibilityLabel={
+          selectMode
+            ? `${isSelected ? 'Deseleccionar' : 'Seleccionar'} ${documentLabel(doc)}`
+            : `Abrir ${documentLabel(doc)}`
+        }
+        accessibilityHint={docMeta(doc)}
+        accessibilityState={selectMode ? { selected: isSelected } : undefined}
         style={{ width: itemW }}
       >
         <View style={{ height: itemW * 1.5 }}>
@@ -396,6 +406,14 @@ export default function LibraryScreen({
         onPress={() =>
           selectMode ? toggleGroupSelected(group) : onOpenSeries(group.series)
         }
+        accessibilityRole="button"
+        accessibilityLabel={
+          selectMode
+            ? `${allSelected ? 'Deseleccionar' : 'Seleccionar'} la serie ${group.series}`
+            : `Abrir la serie ${group.series}`
+        }
+        accessibilityHint={`${group.docs.length} volúmenes`}
+        accessibilityState={selectMode ? { selected: allSelected } : undefined}
         style={{ width: itemW }}
       >
         <View style={{ height: itemW * 1.5 }}>
@@ -446,13 +464,24 @@ export default function LibraryScreen({
       >
         {selectMode ? (
           <View style={styles.headerRow}>
-            <Pressable onPress={exitSelection} hitSlop={8}>
+            <Pressable
+              onPress={exitSelection}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Cancelar selección"
+            >
               <Text style={[styles.headerAction, { color: t.muted }]}>Cancelar</Text>
             </Pressable>
             <Text style={[styles.selectionTitle, { color: t.text }]}>
               {selected.size} seleccionado{selected.size === 1 ? '' : 's'}
             </Text>
-            <Pressable onPress={deleteSelected} disabled={!selected.size} hitSlop={8}>
+            <Pressable
+              onPress={deleteSelected}
+              disabled={!selected.size}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Eliminar archivos seleccionados"
+            >
               <Text
                 style={[
                   styles.headerAction,
@@ -482,7 +511,7 @@ export default function LibraryScreen({
         )}
 
         <Text style={[styles.hint, { color: t.muted }]}>
-          PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes · arrastra archivos aquí en la web.
+          PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes · también puedes arrastrarlos aquí.
         </Text>
 
         {docs.length === 0 ? (
@@ -565,6 +594,9 @@ export default function LibraryScreen({
             {showContinue ? (
               <Pressable
                 onPress={() => onOpenDoc(latest.doc.id)}
+                accessibilityRole="button"
+                accessibilityLabel={`Continuar leyendo ${documentLabel(latest.doc)}`}
+                accessibilityHint={entryLabel(progress[latest.docId])}
                 style={[styles.continue, { backgroundColor: t.surface }]}
               >
                 <Cover doc={latest.doc} width={90} height={128} />
@@ -613,6 +645,8 @@ export default function LibraryScreen({
                     <Pressable
                       key={item.docId}
                       onPress={() => onOpenDoc(item.doc.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Abrir ${documentLabel(item.doc)}`}
                       style={styles.recentItem}
                     >
                       <Cover doc={item.doc} width={100} height={150} />
@@ -638,6 +672,8 @@ export default function LibraryScreen({
               <View style={styles.toolsRow}>
                 <Pressable
                   onPress={() => setSheet({ type: 'sort' })}
+                  accessibilityRole="button"
+                  accessibilityLabel="Ordenar biblioteca"
                   style={[styles.tool, { backgroundColor: t.surface }]}
                 >
                   <Ionicons name="swap-vertical-outline" size={13} color={t.muted} />
@@ -645,6 +681,9 @@ export default function LibraryScreen({
                 </Pressable>
                 <Pressable
                   onPress={() => setGroupSeries((value) => !value)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Agrupar por series"
+                  accessibilityState={{ selected: groupSeries }}
                   style={[
                     styles.tool,
                     { backgroundColor: groupSeries ? t.text : t.surface },

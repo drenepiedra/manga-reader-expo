@@ -20,7 +20,7 @@ export function parseCbrPure(arrayBuffer) {
 
   if (!entries.length) {
     throw new Error(
-      'No se pudo extraer el CBR. Puede ser un RAR5 que necesita WebAssembly (web), estar cifrado con contraseña o dividido en partes. Prueba a convertirlo a CBZ.'
+      'No se pudo extraer el CBR. Puede ser un RAR5 no compatible en esta plataforma, estar cifrado con contraseña o dividido en partes. Prueba a convertirlo a CBZ.'
     );
   }
 

@@ -42,6 +42,8 @@ export default function Cover({ doc, width, height, radius = 12, showTitle = tru
           resizeMode="cover"
           style={{ width, height }}
           onError={() => setUri(null)}
+          accessible
+          accessibilityLabel={`Portada de ${doc.title}`}
         />
       ) : (
         <>

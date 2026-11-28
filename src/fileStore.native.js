@@ -38,6 +38,48 @@ export async function deleteFile(key) {
   }
 }
 
+// Portadas y caché de páginas son datos derivados/regenerables: van a Caches,
+// no a Documents, para cumplir las guías de almacenamiento de iOS y no
+// ocupar copias de seguridad con datos que se pueden recrear.
+const CACHE_ROOT = `${FileSystem.cacheDirectory || ''}manga-reader/`;
+
+async function ensureCacheRoot() {
+  try {
+    const info = await FileSystem.getInfoAsync(CACHE_ROOT);
+    if (!info.exists) {
+      await FileSystem.makeDirectoryAsync(CACHE_ROOT, { intermediates: true });
+    }
+  } catch (error) {
+    // Si ya existe, continuamos.
+  }
+}
+
+function cachePathFor(key) {
+  return `${CACHE_ROOT}${encodeURIComponent(key)}.bin`;
+}
+
+export async function putCacheFile(key, bytes) {
+  await ensureCacheRoot();
+  await FileSystem.writeAsStringAsync(cachePathFor(key), toBase64(bytes), {
+    encoding: 'base64',
+  });
+}
+
+export async function getCacheFile(key) {
+  const base64 = await FileSystem.readAsStringAsync(cachePathFor(key), {
+    encoding: 'base64',
+  });
+  return fromBase64(base64);
+}
+
+export async function deleteCacheFile(key) {
+  try {
+    await FileSystem.deleteAsync(cachePathFor(key), { idempotent: true });
+  } catch (error) {
+    // silencioso
+  }
+}
+
 export async function bytesFromUri(uri) {
   const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
   return fromBase64(base64);

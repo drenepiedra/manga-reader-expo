@@ -14,7 +14,14 @@ export default function TabBar({ active, onChange, t }) {
         const on = tab.key === active;
         const color = on ? t.text : t.muted;
         return (
-          <Pressable key={tab.key} onPress={() => onChange(tab.key)} style={styles.item}>
+          <Pressable
+            key={tab.key}
+            onPress={() => onChange(tab.key)}
+            accessibilityRole="button"
+            accessibilityLabel={tab.label}
+            accessibilityState={{ selected: on }}
+            style={styles.item}
+          >
             <Ionicons name={tab.icon} size={22} color={color} />
             <Text style={[styles.label, { color }]}>{tab.label}</Text>
           </Pressable>

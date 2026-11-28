@@ -15,6 +15,9 @@ function Segmented({ t, options, value, onChange }) {
           <Pressable
             key={String(option.value)}
             onPress={() => onChange(option.value)}
+            accessibilityRole="button"
+            accessibilityLabel={option.label}
+            accessibilityState={{ selected: on }}
             style={[styles.segItem, on && { backgroundColor: t.surface }]}
           >
             <Text
@@ -50,8 +53,9 @@ function Row({ t, icon, label, children, last }) {
   );
 }
 
-export default function SettingsScreen({ t, settings, onChange, onClearHistory }) {
+export default function SettingsScreen({ t, settings, onChange, onClearHistory, onOpenLegal }) {
   const reading = getReadingTheme(settings.readingTheme);
+  const version = Constants.expoConfig?.version || '1.0.0';
 
   const confirmClear = async () => {
     const ok = await confirmAction(
@@ -114,6 +118,7 @@ export default function SettingsScreen({ t, settings, onChange, onClearHistory }
             value={settings.doublePage}
             onValueChange={(value) => onChange({ doublePage: value })}
             trackColor={{ false: t.line, true: '#34c759' }}
+            accessibilityLabel="Página doble"
           />
         </Row>
       </View>
@@ -163,14 +168,57 @@ export default function SettingsScreen({ t, settings, onChange, onClearHistory }
             value={settings.keepAwake}
             onValueChange={(value) => onChange({ keepAwake: value })}
             trackColor={{ false: t.line, true: '#34c759' }}
+            accessibilityLabel="Pantalla siempre encendida"
           />
         </Row>
-        <Pressable onPress={confirmClear}>
+        <Pressable
+          onPress={confirmClear}
+          accessibilityRole="button"
+          accessibilityLabel="Borrar historial de lectura"
+        >
           <Row t={t} icon="time-outline" label="Borrar historial de lectura" last>
             <Ionicons name="chevron-forward" size={18} color={t.muted} />
           </Row>
         </Pressable>
       </View>
+
+      <Text style={[styles.group, { color: t.muted }]}>LEGAL</Text>
+      <View style={[styles.card, { backgroundColor: t.surface }]}>
+        <Pressable
+          onPress={() => onOpenLegal('privacy')}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir política de privacidad"
+        >
+          <Row t={t} icon="shield-checkmark-outline" label="Privacidad">
+            <Ionicons name="chevron-forward" size={18} color={t.muted} />
+          </Row>
+        </Pressable>
+        <Pressable
+          onPress={() => onOpenLegal('terms')}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir términos de uso"
+        >
+          <Row t={t} icon="document-text-outline" label="Términos de uso">
+            <Ionicons name="chevron-forward" size={18} color={t.muted} />
+          </Row>
+        </Pressable>
+        <Pressable
+          onPress={() => onOpenLegal('support')}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir soporte"
+        >
+          <Row t={t} icon="help-circle-outline" label="Soporte">
+            <Ionicons name="chevron-forward" size={18} color={t.muted} />
+          </Row>
+        </Pressable>
+        <Row t={t} icon="information-circle-outline" label="Versión" last>
+          <Text style={{ color: t.muted, fontSize: 14 }}>{version}</Text>
+        </Row>
+      </View>
+      <Text style={[styles.note, { color: t.muted }]}>
+        La app no recopila datos personales. Toda la información se procesa y guarda en tu
+        dispositivo.
+      </Text>
 
       <Text style={[styles.group, { color: t.muted }]}>FORMATOS COMPATIBLES</Text>
       <View style={[styles.card, styles.formatsCard, { backgroundColor: t.surface }]}>
@@ -186,8 +234,9 @@ export default function SettingsScreen({ t, settings, onChange, onClearHistory }
           ))}
         </View>
         <Text style={[styles.note, { color: t.muted }]}>
-          CBR se extrae con un motor RAR en la web (RAR4 y RAR5). En móvil los CBR deben usar RAR4;
-          si fallan, conviértelos a CBZ. Los PDF se leen con el visor propio.
+          CBR se extrae con un motor RAR local. La compatibilidad depende de la versión del RAR; si
+          un archivo no se abre, conviértelo a CBZ. Los CBR cifrados o divididos en partes no se
+          admiten.
         </Text>
       </View>
 

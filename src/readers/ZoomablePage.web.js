@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-export default function ZoomablePage({ uri, width, zoom = 1 }) {
+export default function ZoomablePage({ uri, width, zoom = 1, label }) {
   return (
     <View style={{ flex: 1, backgroundColor: '#0b0b0c' }}>
       <div
@@ -18,7 +18,7 @@ export default function ZoomablePage({ uri, width, zoom = 1 }) {
         <div style={{ width: 'fit-content', margin: '0 auto', padding: 8 }}>
           <img
             src={uri}
-            alt=""
+            alt={label || ''}
             draggable={false}
             style={{
               display: 'block',

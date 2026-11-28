@@ -148,6 +148,7 @@ function PagesReader({
         width={viewportWidth}
         height={viewportHeight}
         zoom={zoom}
+        label={`Página ${page + 1} de ${pages.length}`}
       />
     );
   } else if (paged) {
@@ -167,9 +168,9 @@ function PagesReader({
             key={`view-${viewIndex}`}
             style={{ width: viewportWidth, height: viewportHeight, flexDirection: 'row' }}
           >
-            {group.map((pageItem) => (
+            {group.map((pageItem, pageIndex) => (
               <View
-                key={`${pageItem.name}-${viewIndex}`}
+                key={`${pageItem.name}-${viewIndex}-${pageIndex}`}
                 style={[
                   styles.pageCenter,
                   { flex: 1 },
@@ -180,6 +181,8 @@ function PagesReader({
                   source={{ uri: pageItem.uri }}
                   resizeMode="contain"
                   style={styles.full}
+                  accessible
+                  accessibilityLabel={`Página ${viewIndex * perView + pageIndex + 1} de ${pages.length}`}
                 />
               </View>
             ))}
@@ -204,7 +207,13 @@ function PagesReader({
             key={`${pageItem.name}-${index}`}
             style={{ width: verticalPageWidth, height: verticalPageHeight }}
           >
-            <Image source={{ uri: pageItem.uri }} resizeMode="contain" style={styles.full} />
+            <Image
+              source={{ uri: pageItem.uri }}
+              resizeMode="contain"
+              style={styles.full}
+              accessible
+              accessibilityLabel={`Página ${index + 1} de ${pages.length}`}
+            />
           </View>
         ))}
       </ScrollView>

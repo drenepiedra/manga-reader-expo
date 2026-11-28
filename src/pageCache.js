@@ -1,4 +1,4 @@
-import { deleteFile, getFile, putFile } from './fileStore';
+import { deleteCacheFile, getCacheFile, putCacheFile } from './fileStore';
 import { toUint8 } from './lib/bytes';
 
 // Caché de páginas ya extraídas de CBZ/CBR. Guarda los bytes originales de
@@ -7,7 +7,7 @@ export async function readCachedPages(doc) {
   if (!doc.pages || !doc.pages.length) return null;
   const pages = [];
   for (const entry of doc.pages) {
-    const stored = await getFile(entry.key).catch(() => null);
+    const stored = await getCacheFile(entry.key).catch(() => null);
     if (!stored || !stored.length) return null;
     pages.push({
       name: entry.name || '',
@@ -24,7 +24,7 @@ export async function cachePages(doc, pages) {
   try {
     for (let i = 0; i < pages.length; i++) {
       const key = `page:${doc.id}:${i}`;
-      await putFile(key, pages[i].bytes);
+      await putCacheFile(key, pages[i].bytes);
       written.push(key);
       manifest.push({
         key,
@@ -35,13 +35,13 @@ export async function cachePages(doc, pages) {
     }
     return manifest;
   } catch (error) {
-    for (const key of written) await deleteFile(key).catch(() => {});
+    for (const key of written) await deleteCacheFile(key).catch(() => {});
     return null;
   }
 }
 
 export async function deletePageCache(doc) {
   for (const entry of (doc && doc.pages) || []) {
-    await deleteFile(entry.key).catch(() => {});
+    await deleteCacheFile(entry.key).catch(() => {});
   }
 }

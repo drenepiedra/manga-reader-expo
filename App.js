@@ -15,6 +15,7 @@ import LibraryScreen from './src/screens/LibraryScreen';
 import ReaderScreen from './src/screens/ReaderScreen';
 import SeriesScreen from './src/screens/SeriesScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import LegalScreen from './src/screens/LegalScreen';
 
 const DEFAULT_SETTINGS = {
   theme: 'system', // 'light' | 'dark' | 'system'
@@ -282,6 +283,8 @@ export default function App() {
         onOpenDoc={openDoc}
       />
     ) : null;
+  } else if (route.name === 'legal') {
+    content = <LegalScreen t={t} section={route.section} onBack={pop} />;
   } else {
     content = (
       <SettingsScreen
@@ -290,6 +293,7 @@ export default function App() {
         collections={collections}
         onChange={updateSettings}
         onClearHistory={() => setProgress({})}
+        onOpenLegal={(section) => push({ name: 'legal', section })}
       />
     );
   }

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, ScrollView } from 'react-native';
 
-export default function ZoomablePage({ uri, width, height, zoom = 1 }) {
+export default function ZoomablePage({ uri, width, height, zoom = 1, label }) {
   const pageWidth = Math.max(1, width * zoom);
   const pageHeight = Math.max(1, height * zoom);
 
@@ -21,6 +21,8 @@ export default function ZoomablePage({ uri, width, height, zoom = 1 }) {
           source={{ uri }}
           resizeMode="contain"
           style={{ width: pageWidth, height: pageHeight }}
+          accessible
+          accessibilityLabel={label}
         />
       </ScrollView>
     </ScrollView>

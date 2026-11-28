@@ -1,4 +1,4 @@
-import { deleteFile, getFile, putFile } from './fileStore';
+import { deleteCacheFile, getCacheFile, putCacheFile } from './fileStore';
 import { readDocBytes } from './importer';
 import { decodeTextSmart, encodeUtf8 } from './lib/bytes';
 import { sniffArchive } from './lib/comic';
@@ -72,7 +72,7 @@ export function loadCover(doc) {
 
   const task = (async () => {
     try {
-      const stored = await getFile(keyFor(doc.id));
+      const stored = await getCacheFile(keyFor(doc.id));
       if (stored && stored.length) {
         const url = decodeTextSmart(stored);
         if (typeof url === 'string' && url.startsWith('data:image/')) {
@@ -88,7 +88,7 @@ export function loadCover(doc) {
     cache.set(doc.id, url);
     if (url) {
       try {
-        await putFile(keyFor(doc.id), encodeUtf8(url));
+        await putCacheFile(keyFor(doc.id), encodeUtf8(url));
       } catch (error) {
         // la portada se muestra igualmente durante esta sesión
       }
@@ -104,7 +104,7 @@ export function loadCover(doc) {
 export async function deleteCover(docId) {
   cache.delete(docId);
   try {
-    await deleteFile(keyFor(docId));
+    await deleteCacheFile(keyFor(docId));
   } catch (error) {
     // silencioso
   }

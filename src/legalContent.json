@@ -1,0 +1,132 @@
+{
+  "appName": "Manga Reader",
+  "developer": "Dann (drenepiedra)",
+  "contactEmail": "drenepiedra@gmail.com",
+  "effectiveDate": "28 de noviembre de 2026",
+  "privacy": {
+    "title": "Política de privacidad",
+    "intro": "Manga Reader es un lector de archivos locales. Esta política explica qué ocurre con tu información cuando usas la aplicación.",
+    "sections": [
+      {
+        "heading": "1. Responsable",
+        "body": "La aplicación Manga Reader es desarrollada por Dann (drenepiedra). Para cualquier consulta sobre privacidad puedes escribir a drenepiedra@gmail.com."
+      },
+      {
+        "heading": "2. Qué datos recopilamos",
+        "body": "No recopilamos, transmitimos, vendemos ni compartimos datos personales. La aplicación no tiene cuentas, registro, analítica, publicidad, rastreo ni servicios de terceros que envíen información a Internet."
+      },
+      {
+        "heading": "3. Tus archivos",
+        "body": "Los archivos que eliges (PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes) se leen y procesan únicamente en tu dispositivo. No se suben a ningún servidor. La aplicación no incluye contenido propio: tú decides qué archivos abrir."
+      },
+      {
+        "heading": "4. Qué se guarda en el dispositivo",
+        "body": "Para que la biblioteca funcione se guardan localmente: los archivos importados, sus metadatos, las portadas, la caché de páginas de cómics, el progreso de lectura, las colecciones y los ajustes. Estos datos permanecen en el almacenamiento de la aplicación y no salen del dispositivo."
+      },
+      {
+        "heading": "5. Permisos",
+        "body": "Solo se utiliza el selector de archivos del sistema cuando tú decides importar un archivo. La aplicación no solicita cámara, micrófono, ubicación, contactos, fotos ni acceso amplio al almacenamiento. Los permisos de almacenamiento externo se bloquean en las compilaciones para Android."
+      },
+      {
+        "heading": "6. Sin analítica, publicidad ni rastreo",
+        "body": "No hay SDK de analítica, publicidad, atribución ni rastreo. No se crea un identificador de usuario ni un perfil. No se usan cookies de seguimiento."
+      },
+      {
+        "heading": "7. Recursos externos",
+        "body": "El contenido de los documentos se muestra con una política de seguridad que bloquea scripts, formularios y recursos remotos. La aplicación no carga imágenes, fuentes, estilos ni scripts desde Internet al abrir un archivo."
+      },
+      {
+        "heading": "8. Menores",
+        "body": "La aplicación no está dirigida a menores de 13 años y no recopila datos personales de ninguna persona, incluidos menores."
+      },
+      {
+        "heading": "9. Conservación y eliminación",
+        "body": "Puedes eliminar archivos desde la biblioteca (icono de papelera o selección múltiple) y borrar el historial desde Ajustes. Al desinstalar la aplicación se eliminan los datos locales asociados. No hay cuentas ni datos en servidores que deban eliminarse aparte."
+      },
+      {
+        "heading": "10. Seguridad",
+        "body": "Los archivos y datos se guardan en el almacenamiento privado de la aplicación. La caché derivada (portadas y páginas extraídas) se guarda en la zona de caché del sistema y puede ser eliminada por el sistema operativo; se regenera cuando hace falta."
+      },
+      {
+        "heading": "11. Derechos y contacto",
+        "body": "Como no tratamos datos personales en servidores, no hay datos que ejercer o eliminar fuera de tu dispositivo. Para cualquier duda puedes contactar en drenepiedra@gmail.com."
+      },
+      {
+        "heading": "12. Cambios",
+        "body": "Si esta política cambia, se actualizará la fecha de entrada en vigor y se publicará la nueva versión junto a la aplicación. El uso continuado después de un cambio implica la aceptación de la política actualizada."
+      }
+    ]
+  },
+  "terms": {
+    "title": "Términos de uso",
+    "intro": "Estos términos regulan el uso de Manga Reader. Al utilizar la aplicación aceptas estas condiciones.",
+    "sections": [
+      {
+        "heading": "1. Objeto",
+        "body": "Manga Reader es una aplicación de lectura local de archivos PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes. La aplicación no incluye, vende ni distribuye mangas, libros ni ningún otro contenido."
+      },
+      {
+        "heading": "2. Contenido del usuario y derechos",
+        "body": "Tú eres el único responsable de los archivos que importas. Debes tener los derechos necesarios para acceder a ellos. No uses la aplicación para infringir derechos de autor, marcas ni otros derechos de terceros. La aplicación no facilita la descarga de contenido."
+      },
+      {
+        "heading": "3. Uso aceptable",
+        "body": "No uses la aplicación para actividades ilegales, para distribuir software malicioso ni para intentar eludir las medidas de seguridad del dispositivo. No se permite manipular la aplicación para vulnerar derechos de terceros."
+      },
+      {
+        "heading": "4. Propiedad intelectual y terceros",
+        "body": "El código y el diseño de la aplicación pertenecen a su desarrollador. La aplicación utiliza componentes de terceros con sus propias licencias: PDF.js (Apache 2.0), JSZip (MIT), unrar-js (MIT), UnRAR (freeware) y los iconos y recursos indicados en el repositorio. Las marcas y contenidos de terceros pertenecen a sus titulares."
+      },
+      {
+        "heading": "5. Disponibilidad y garantías",
+        "body": "La aplicación se ofrece tal cual y según disponibilidad. No se garantiza que todos los archivos se puedan abrir ni que el formato se vea exactamente igual que en su aplicación original. El desarrollador puede corregir, cambiar o retirar funciones."
+      },
+      {
+        "heading": "6. Limitación de responsabilidad",
+        "body": "En la medida permitida por la ley, el desarrollador no responde de daños derivados del uso de la aplicación, de la pérdida de archivos o de la imposibilidad de abrirlos. Conserva siempre copias de tus archivos originales."
+      },
+      {
+        "heading": "7. Actualizaciones",
+        "body": "Las actualizaciones pueden modificar el comportamiento de la aplicación. Los cambios importantes se documentarán en la ficha de la tienda o en el repositorio del proyecto."
+      },
+      {
+        "heading": "8. Contacto",
+        "body": "Para dudas sobre estos términos puedes escribir a drenepiedra@gmail.com."
+      }
+    ]
+  },
+  "support": {
+    "title": "Soporte",
+    "intro": "Ayuda para usar Manga Reader y resolver los problemas más habituales.",
+    "sections": [
+      {
+        "heading": "Importar archivos",
+        "body": "Pulsa Importar en la biblioteca y elige uno o varios archivos. Si tu dispositivo lo permite, también puedes arrastrarlos sobre la pantalla. Los archivos se guardan en el dispositivo y no se suben a Internet."
+      },
+      {
+        "heading": "Formatos compatibles",
+        "body": "PDF, EPUB, DOCX, DOC, TXT, CBZ, CBR e imágenes JPG, PNG, WEBP, GIF, AVIF y BMP. Los archivos EPUB, DOCX y DOC se convierten a una vista de lectura local."
+      },
+      {
+        "heading": "CBR y CBZ",
+        "body": "CBZ es un ZIP de imágenes. CBR es un RAR: la compatibilidad depende de la versión del RAR. Los archivos cifrados con contraseña o divididos en varias partes no se pueden abrir. Si un CBR falla, puedes convertirlo a CBZ."
+      },
+      {
+        "heading": "Progreso y caché",
+        "body": "La aplicación guarda tu progreso y una caché de páginas de los cómics para reabrirlos más rápido. Puedes borrar el historial desde Ajustes. Al eliminar un archivo se eliminan también su portada y su caché."
+      },
+      {
+        "heading": "Eliminar datos",
+        "body": "Usa el botón de opciones de cada archivo o la selección múltiple para eliminarlo. Al desinstalar la aplicación se eliminan todos los datos locales. No hay cuentas ni datos en servidores."
+      },
+      {
+        "heading": "Copias de seguridad",
+        "body": "La aplicación no sincroniza en la nube. Para conservar tus archivos, mantén una copia de los originales en tu dispositivo o en tu servicio de copias habitual."
+      },
+      {
+        "heading": "Contacto",
+        "body": "Si el problema continúa, escribe a drenepiedra@gmail.com indicando el formato del archivo, la plataforma y el mensaje de error que muestra la aplicación."
+      }
+    ]
+  }
+}
