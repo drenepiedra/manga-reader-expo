@@ -25,9 +25,14 @@ async function makeEpub() {
     'OEBPS/content.opf',
     `<?xml version="1.0"?><package><metadata><dc:title>Prueba</dc:title></metadata><manifest><item id="cover" href="cover.png" media-type="image/png" properties="cover-image"/><item id="c1" href="ch1.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="c1"/></spine></package>`
   );
+  const paragraphs = Array.from(
+    { length: 40 },
+    (_, index) =>
+      `<p>Párrafo ${index + 1}. Texto original para comprobar el desplazamiento y la restauración del progreso.</p>`
+  ).join('');
   zip.file(
     'OEBPS/ch1.xhtml',
-    `<?xml version="1.0"?><html><body><h1>Hola CSP</h1><p>Texto de prueba local.</p><img src="cover.png"/><img src="https://example.com/remota.png"/><a href="https://example.com">Enlace</a></body></html>`
+    `<?xml version="1.0"?><html><body><h1>Hola CSP</h1><p>Texto de prueba local.</p><img src="cover.png"/><img src="https://example.com/remota.png"/><a href="https://example.com">Enlace</a>${paragraphs}</body></html>`
   );
   zip.file('OEBPS/cover.png', PNG, { binary: true });
   return zip.generateAsync({ type: 'nodebuffer' });
@@ -132,6 +137,13 @@ const clickText = (text, startsWith = false) => {
   return true;
 })()`;
 };
+
+const clickLabel = (label) => `(() => {
+  const el = document.querySelector('[aria-label=${JSON.stringify(label)}]');
+  if (!el) return false;
+  el.click();
+  return true;
+})()`;
 
 const stateExpression = `JSON.parse(localStorage.getItem('mangaReader:state:v2') || 'null')`;
 
@@ -255,6 +267,66 @@ try {
   assert.equal(cache.pageKeys, 2);
   assert.equal(cache.coverKeys, 1);
   results.push('OK   caché de páginas y portadas en zona cache');
+
+  await cdp.send('Page.reload', { ignoreCache: false });
+  await waitFor(cdp, `document.body.innerText.includes('Biblioteca')`, 'recarga');
+  assert.ok(await cdp.eval(clickLabel('Opciones de biblioteca')));
+  await waitFor(cdp, `document.body.innerText.includes('Seleccionar archivos')`, 'menú biblioteca');
+  assert.ok(await cdp.eval(clickText('Ordenar')));
+  await waitFor(cdp, `document.body.innerText.includes('Tamaño')`, 'hoja ordenar');
+  assert.ok(await cdp.eval(clickText('Tamaño')));
+  await sleep(400);
+  results.push('OK   hojas modales y orden');
+
+  assert.ok(await cdp.eval(clickLabel('Opciones de Comic')));
+  await waitFor(cdp, `document.body.innerText.includes('Información')`, 'acciones archivo');
+  assert.ok(await cdp.eval(clickText('Información')));
+  await waitFor(
+    cdp,
+    `document.body.innerText.includes('Archivo') && document.body.innerText.includes('Formato')`,
+    'ficha de información'
+  );
+  results.push('OK   ficha de información del archivo');
+
+  await cdp.send('Page.reload', { ignoreCache: false });
+  await waitFor(cdp, `document.body.innerText.includes('Biblioteca')`, 'recarga');
+  assert.ok(await cdp.eval(clickText('Ajustes')));
+  await waitFor(cdp, `document.body.innerText.includes('Tema de lectura')`, 'ajustes');
+  assert.ok(await cdp.eval(clickText('Sepia')));
+  assert.ok(await cdp.eval(clickText('A++')));
+  assert.ok(await cdp.eval(clickText('Biblioteca')));
+  await waitFor(cdp, `document.body.innerText.includes('Mi biblioteca')`, 'biblioteca');
+  assert.ok(await cdp.eval(clickText('Prueba')));
+  await waitFor(
+    cdp,
+    `(() => { const f = document.querySelector('iframe'); return Boolean(f && f.contentDocument && f.contentDocument.body); })()`,
+    'iframe tema'
+  );
+  const styles = await cdp.eval(`(() => {
+    const doc = document.querySelector('iframe').contentDocument;
+    const cs = doc.defaultView.getComputedStyle(doc.body);
+    return { background: cs.backgroundColor, fontSize: cs.fontSize };
+  })()`);
+  assert.equal(styles.background, 'rgb(244, 236, 216)');
+  assert.ok(parseFloat(styles.fontSize) > 21);
+  await cdp.eval(`(() => { const f = document.querySelector('iframe'); f.contentWindow.scrollTo(0, 900); return true; })()`);
+  await sleep(2500);
+  const progress = await cdp.eval(`(() => {
+    const state = ${stateExpression};
+    const doc = state && state.docs.find((d) => d.title === 'Prueba');
+    return doc ? state.progress[doc.id]?.scroll : null;
+  })()`);
+  assert.ok(progress > 0.1, `scroll=${progress}`);
+  await cdp.send('Page.reload', { ignoreCache: false });
+  await waitFor(cdp, `document.body.innerText.includes('Biblioteca')`, 'recarga');
+  assert.ok(await cdp.eval(clickText('Prueba')));
+  await waitFor(
+    cdp,
+    `(() => { const f = document.querySelector('iframe'); return Boolean(f && f.contentWindow && f.contentWindow.scrollY > 100); })()`,
+    'scroll restaurado',
+    15000
+  );
+  results.push('OK   temas, tamaño de texto y progreso de scroll');
 } catch (error) {
   results.push(`FAIL ${error.message}`);
   process.exitCode = 1;

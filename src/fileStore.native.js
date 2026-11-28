@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { fromBase64, toBase64 } from './lib/bytes';
 
 const ROOT = `${FileSystem.documentDirectory || ''}manga-reader/`;

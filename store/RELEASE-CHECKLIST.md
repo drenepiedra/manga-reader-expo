@@ -15,7 +15,8 @@ Fecha: 28 de noviembre de 2026. Marca cada punto en la build de producción.
 - [x] Caché derivada en la zona de caché del sistema.
 - [x] Etiquetas de accesibilidad principales y contraste de texto.
 - [x] `.app-review-readiness.json` creado.
-- [ ] **Actualizar a Expo SDK 58** (iOS 26 SDK y Android API 36).
+- [x] **Expo SDK 58** (iOS 26 SDK y Android API 36 al compilar con EAS).
+- [x] Node.js >= 22.13 (recomendado 24 LTS) declarado en `package.json` y `.nvmrc`.
 - [ ] Verificar `npx expo-doctor` sin errores.
 - [ ] Verificar la build en un dispositivo real Android e iOS (el más antiguo y el más nuevo).
 - [ ] Verificar que no haya texto placeholder ni enlaces muertos.
@@ -59,7 +60,7 @@ Fecha: 28 de noviembre de 2026. Marca cada punto en la build de producción.
 - [ ] Público objetivo 13+; no familias.
 - [ ] Anuncios: No. Compras: No.
 - [ ] Acceso a la app: sin login; todas las funciones disponibles.
-- [ ] Target API 36 y soporte de páginas de 16 KB.
+- [x] Target API 36 y soporte de páginas de 16 KB (Expo SDK 58 / RN 0.88).
 - [ ] Play App Signing y AAB.
 - [ ] Cuenta personal nueva: prueba cerrada de 12 testers durante 14 días.
 - [ ] Países de distribución revisados.

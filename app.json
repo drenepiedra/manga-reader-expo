@@ -16,9 +16,6 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.drenepiedra.mangareader",
       "buildNumber": "1",
-      "config": {
-        "usesNonExemptEncryption": false
-      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "LSApplicationCategoryType": "public.app-category.books"
@@ -67,7 +64,8 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "./plugins/withAndroidManifestPermissions"
     ]
   }
 }

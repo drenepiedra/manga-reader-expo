@@ -26,8 +26,8 @@ puede hacer el titular de las cuentas de desarrollador.
 
 ## Pendiente y obligatorio antes de enviar
 
-- [ ] **Actualizar a Expo SDK 58** (o superior): es obligatorio para el SDK de iOS 26 y Android
-      API 36. Ver `store/RELEASE-CHECKLIST.md`.
+- [x] **Expo SDK 58** instalado (React Native 0.88, iOS 26 SDK y Android API 36 al compilar con
+      EAS). Ver `store/RELEASE-CHECKLIST.md`.
 - [ ] Publicar `public/legal/privacy.html`, `terms.html` y `support.html` en una URL pública y
       poner esa URL en App Store Connect y Play Console. Ver `store/PRIVACY-POLICY-HOSTING.md`.
 - [ ] Crear la cuenta de Expo/EAS, ejecutar `eas init` y compilar con EAS (Xcode 26 / Android 36).

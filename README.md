@@ -1,6 +1,14 @@
 # Manga Reader (Expo)
 
-Lector local de mangas y documentos para web y móvil. Usa Expo SDK 52.
+Lector local de mangas y documentos para web y móvil. Usa **Expo SDK 58** (React Native 0.88).
+
+## Requisitos
+
+- **Node.js 22.13 o superior** (recomendado **Node.js 24 LTS**). Expo SDK 58 no funciona con
+  Node 22.11 ni versiones anteriores.
+- npm 10+.
+- Para compilar para las tiendas: cuenta de Expo/EAS, cuenta de Apple Developer y cuenta de
+  Google Play.
 
 ## Probar
 
@@ -17,13 +25,37 @@ npm start
 
 y escanea el código QR con **Expo Go**, o pulsa `i` / `a` para el simulador.
 
+Para compilar las builds de tienda:
+
+```bash
+npx eas-cli login
+npx eas-cli init
+npx eas-cli build --platform all --profile production
+```
+
+## Publicación en tiendas
+
+La app está preparada para App Store y Google Play:
+
+- Bundle ID / package: `com.drenepiedra.mangareader`.
+- Política de privacidad, términos y soporte dentro de la app.
+- Páginas legales públicas en `public/legal/` y workflow de GitHub Pages.
+- Manifiesto de privacidad iOS sin datos recogidos ni tracking.
+- Permisos de almacenamiento Android bloqueados.
+- Cumplimiento de exportación iOS.
+- Textos, notas de revisión y checklist en [`store/`](./store/).
+
+Antes de enviar, completa lo que depende de tus cuentas: publicar la URL de privacidad, capturas,
+age rating, Data Safety, prueba cerrada de 12 testers (cuenta personal de Play) y DSA trader
+status. Ver `store/RELEASE-CHECKLIST.md`.
+
 ## Formatos compatibles
 
 | Formato | Web | Móvil | Notas |
 | --- | --- | --- | --- |
-| PDF | ✅ | Aviso | Visor propio con PDF.js: páginas, zoom y progreso. |
-| EPUB | ✅ | ✅ | Capítulos, estilos e imágenes. En móvil se muestra el texto. |
-| DOCX | ✅ | ✅ | Texto e imágenes del documento. |
+| PDF | ✅ | ✅ | Visor PDF.js en web; en móvil se abre con el visor de PDF del dispositivo. |
+| EPUB | ✅ | Texto | Capítulos, estilos e imágenes en web. En móvil se muestra el texto. |
+| DOCX | ✅ | Texto | Texto e imágenes en web; texto en móvil. |
 | DOC | ✅ | ✅ | Word 97-2003: texto extraído (sin diseño). |
 | TXT | ✅ | ✅ | UTF-8 / UTF-16 con detección automática. |
 | CBZ | ✅ | ✅ | ZIP de imágenes, orden natural de páginas. |
