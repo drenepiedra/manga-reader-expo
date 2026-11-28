@@ -6,6 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "mangareader",
+    "icon": "./public/icons/icon-1024.png",
     "platforms": [
       "ios",
       "android",
@@ -16,11 +17,16 @@
       "bundleIdentifier": "com.example.mangareader"
     },
     "android": {
-      "package": "com.example.mangareader"
+      "package": "com.example.mangareader",
+      "adaptiveIcon": {
+        "foregroundImage": "./public/icons/icon-1024.png",
+        "backgroundColor": "#000000"
+      }
     },
     "web": {
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "favicon": "./public/icons/favicon-48.png"
     },
     "plugins": [
       "expo-asset",
