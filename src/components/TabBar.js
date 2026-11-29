@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Pressable, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const TABS = [
   { key: 'library', label: 'Biblioteca', icon: 'library-outline' },
@@ -8,8 +9,9 @@ const TABS = [
 ];
 
 export default function TabBar({ active, onChange, t }) {
+  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.wrap, { backgroundColor: t.surface }]}>
+    <View style={[styles.wrap, { backgroundColor: t.surface, bottom: 24 + insets.bottom }]}>
       {TABS.map((tab) => {
         const on = tab.key === active;
         const color = on ? t.text : t.muted;

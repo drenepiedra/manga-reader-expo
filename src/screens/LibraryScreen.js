@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Cover from '../components/Cover';
 import DropZone from '../components/DropZone';
 import Sheet from '../components/Sheet';
@@ -127,6 +128,7 @@ export default function LibraryScreen({
   onCreateCollection,
 }) {
   const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState('');
   const [filter, setFilterState] = useState(LIBRARY_UI.filter);
   const [sort, setSortState] = useState(LIBRARY_UI.sort);
@@ -730,7 +732,7 @@ export default function LibraryScreen({
           </>
         )}
 
-        <View style={{ height: 130 }} />
+        <View style={{ height: 130 + insets.bottom }} />
       </ScrollView>
 
       <Sheet

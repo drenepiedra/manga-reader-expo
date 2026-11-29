@@ -11,6 +11,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IconButton from '../components/IconButton';
 import { formatLabel, isPageFormat } from '../format';
 import { loadImagePages, readDocBytes } from '../importer';
@@ -55,6 +56,7 @@ function PagesReader({
   onZoomChange,
   doublePage,
 }) {
+  const insets = useSafeAreaInsets();
   const scrollRef = useRef(null);
   const initial = clamp(initialPage || 0, 0, pages.length - 1);
   const pageRef = useRef(initial);
@@ -224,7 +226,7 @@ function PagesReader({
     <View style={{ flex: 1, backgroundColor: '#0b0b0c' }}>
       {reader}
 
-      <View style={[styles.footer, { backgroundColor: t.surface }]}>
+      <View style={[styles.footer, { backgroundColor: t.surface, paddingBottom: 14 + insets.bottom }]}>
         <View style={styles.footerRow}>
           <IconButton
             name="chevron-back"

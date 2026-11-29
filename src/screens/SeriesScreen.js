@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Cover from '../components/Cover';
 import IconButton from '../components/IconButton';
 import { formatBytes, formatLabel } from '../format';
@@ -22,6 +23,7 @@ function progressLabel(doc, progress) {
 }
 
 export default function SeriesScreen({ t, title, docs, progress, onBack, onOpenDoc }) {
+  const insets = useSafeAreaInsets();
   const sorted = [...docs].sort((a, b) => {
     const na = Number(getSeriesInfo(a)?.number);
     const nb = Number(getSeriesInfo(b)?.number);
@@ -92,7 +94,7 @@ export default function SeriesScreen({ t, title, docs, progress, onBack, onOpenD
           </Pressable>
         ))}
 
-        <View style={{ height: 40 }} />
+        <View style={{ height: 40 + insets.bottom }} />
       </ScrollView>
     </View>
   );

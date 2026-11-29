@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { View, useColorScheme, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { getTheme } from './src/theme';
 import { loadState, saveState } from './src/storage';
 import { deleteDocumentFiles, importAssets, importFromPicker } from './src/importer';
@@ -16,6 +17,7 @@ import ReaderScreen from './src/screens/ReaderScreen';
 import SeriesScreen from './src/screens/SeriesScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import LegalScreen from './src/screens/LegalScreen';
+import RarEngineBridge from './src/components/RarEngineBridge';
 
 const DEFAULT_SETTINGS = {
   theme: 'system', // 'light' | 'dark' | 'system'
@@ -301,11 +303,14 @@ export default function App() {
   const isTabRoute = route.name === 'library' || route.name === 'settings';
 
   return (
-    <View style={[styles.root, { backgroundColor: t.bg }]}>
-      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      {content}
-      {isTabRoute ? <TabBar active={route.name} onChange={switchTab} t={t} /> : null}
-    </View>
+    <SafeAreaProvider>
+      <View style={[styles.root, { backgroundColor: t.bg }]}>
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+        {content}
+        <RarEngineBridge />
+        {isTabRoute ? <TabBar active={route.name} onChange={switchTab} t={t} /> : null}
+      </View>
+    </SafeAreaProvider>
   );
 }
 

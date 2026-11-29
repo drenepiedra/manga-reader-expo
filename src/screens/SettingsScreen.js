@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, ScrollView, Pressable, Switch, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { confirmAction } from '../confirm';
 import { FORMATS, SUPPORTED_LABEL } from '../format';
 import { getReadingTheme } from '../lib/readingThemes';
@@ -56,6 +57,7 @@ function Row({ t, icon, label, children, last }) {
 export default function SettingsScreen({ t, settings, onChange, onClearHistory, onOpenLegal }) {
   const reading = getReadingTheme(settings.readingTheme);
   const version = Constants.expoConfig?.version || '1.0.0';
+  const insets = useSafeAreaInsets();
 
   const confirmClear = async () => {
     const ok = await confirmAction(
@@ -243,7 +245,7 @@ export default function SettingsScreen({ t, settings, onChange, onClearHistory, 
       <Text style={[styles.note, { color: t.muted }]}>
         Los archivos se guardan en el almacenamiento local del dispositivo y nunca salen de él.
       </Text>
-      <View style={{ height: 130 }} />
+      <View style={{ height: 130 + insets.bottom }} />
     </ScrollView>
   );
 }

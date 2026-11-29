@@ -2,11 +2,13 @@ import React from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Constants from 'expo-constants';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import legal from '../legalContent.json';
 import IconButton from '../components/IconButton';
 import { notify } from '../confirm';
 
 export default function LegalScreen({ t, section = 'privacy', onBack }) {
+  const insets = useSafeAreaInsets();
   const document = legal[section] || legal.privacy;
   const version = Constants.expoConfig?.version || '1.0.0';
 
@@ -100,7 +102,7 @@ export default function LegalScreen({ t, section = 'privacy', onBack }) {
         <Text style={[styles.footer, { color: t.muted }]}>
           {legal.appName} · {legal.developer}
         </Text>
-        <View style={{ height: 40 }} />
+        <View style={{ height: 40 + insets.bottom }} />
       </ScrollView>
     </View>
   );

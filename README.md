@@ -41,11 +41,15 @@ Ya hay un APK **release standalone** generado en:
 builds/manga-reader-1.0.0-arm64.apk
 ```
 
+También hay una copia idéntica como `builds/manga-reader-1.0.0-arm64-fixed.apk` para evitar
+que el navegador descargue una versión antigua en caché.
+
 - Versión 1.0.0, package `com.drenepiedra.mangareader`.
-- 26.6 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
+- 35.3 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
 - Lleva el bundle de JavaScript dentro: **no necesita Expo Go, Metro ni servidor**.
 - Firmado con la clave de depuración: sirve para uso personal, **no para Play Store**.
-- Permisos: INTERNET, VIBRATE y un permiso interno de AndroidX. Sin almacenamiento, cámara ni ubicación.
+- Permisos: INTERNET, VIBRATE, WAKE_LOCK, estado de red, descarga sin notificación y un permiso
+  interno de AndroidX. Sin almacenamiento, cámara ni ubicación.
 
 ### Instalar
 
@@ -72,6 +76,12 @@ Requisitos del build local: Android SDK 37.0, Build-Tools 37.0.0, CMake 3.22.1, 
 27.1.12297006, JDK 21 y Node 22.13+. El APK queda en
 `android/app/build/outputs/apk/release/app-release.apk`.
 
+En Windows, si CMake falla porque alguna ruta supera los 260 caracteres (por ejemplo, con
+`react-native-safe-area-context`), compila desde una ruta corta: copia el proyecto a `C:\m2\a`
+o similar y ejecuta Gradle desde ahí. También puedes añadir
+`arguments "-DCMAKE_OBJECT_PATH_MAX=120"` al bloque `externalNativeBuild.cmake` de
+`android/app/build.gradle`.
+
 ## Publicación en tiendas
 
 La app está preparada para App Store y Google Play:
@@ -94,13 +104,13 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 
 | Formato | Web | Móvil | Notas |
 | --- | --- | --- | --- |
-| PDF | ✅ | ✅ | Visor PDF.js en web; en móvil se abre con el visor de PDF del dispositivo. |
+| PDF | ✅ | ✅ | Visor PDF.js en web y visor nativo dentro de la app en móvil. |
 | EPUB | ✅ | Texto | Capítulos, estilos e imágenes en web. En móvil se muestra el texto. |
 | DOCX | ✅ | Texto | Texto e imágenes en web; texto en móvil. |
 | DOC | ✅ | ✅ | Word 97-2003: texto extraído (sin diseño). |
 | TXT | ✅ | ✅ | UTF-8 / UTF-16 con detección automática. |
 | CBZ | ✅ | ✅ | ZIP de imágenes, orden natural de páginas. |
-| CBR | ✅ | RAR4 | Web: motor RAR (RAR4/RAR5). Móvil: respaldo RAR4. |
+| CBR | ✅ | ✅ | Web y móvil: motor RAR (RAR4/RAR5). En móvil se ejecuta en un WebView local. |
 | JPG/PNG/WEBP/GIF | ✅ | ✅ | Varias imágenes seleccionadas se agrupan en un manga. |
 
 ### Notas sobre CBR
@@ -110,13 +120,16 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 - También se aceptan imágenes sin extensión dentro del archivo (se detectan por sus bytes).
 - En web se usa un motor RAR WebAssembly que soporta RAR4 y RAR5. Si Brave bloquea WebAssembly
   (Escudos muy estrictos), se intenta el motor JavaScript puro, que cubre RAR4.
+- En móvil se usa el mismo motor WebAssembly dentro de un WebView oculto, así que también admite
+  RAR4 y RAR5 sin abrir otra aplicación. El archivo se procesa localmente y no sale del dispositivo.
+  Si el WebView no está disponible, se intenta el motor JavaScript puro (RAR4).
 - No se pueden abrir RAR cifrados con contraseña ni archivos divididos en partes (`part1`, `part2`…).
 
 ## Lectura
 
 - **Progreso real** en todos los formatos: página en PDF y cómics, porcentaje de scroll en
   EPUB/DOCX/DOC/TXT. El botón **Continuar** vuelve a la última posición.
-- **Visor PDF propio** con navegación por páginas, zoom (50–300 %), paneo y atajos de teclado.
+- **Visor PDF propio**: PDF.js en web (navegación, zoom 50–300 %, paneo y atajos de teclado) y visor nativo dentro de la app en móvil.
 - **Zoom y paneo** en cómics e imágenes en modo páginas.
 - **Página doble** para cómics en pantallas anchas (se activa en el lector o en Ajustes).
 - **Modo vertical** continuo para webtoons.
@@ -174,6 +187,9 @@ invalidar la caché anterior.
 - `src/metadata.js`: lectura de `ComicInfo.xml` y serie deducida.
 - `src/format.js`: detección de formatos y metadatos de cada uno.
 - `src/lib/`: lectores de EPUB, DOCX, DOC, CBZ, CBR, PDF.js y utilidades de bytes/HTML.
+- `src/lib/rarEngineHtml.native.js`: WebView oculto que ejecuta el motor UnRAR en móvil.
+- `src/lib/unrarEngine.native.js`: motor UnRAR + WASM embebidos (generado, no editar a mano).
+- `scripts/generate-rar-engine.mjs`: regenera el motor embebido desde `public/unrar/`.
 - `src/readers/`: visores web/móvil para HTML, PDF y páginas con zoom.
 - `src/screens/`: Biblioteca, Serie, Lector, Ajustes y Legal.
 - `src/components/`: portada, hojas modales, barra de pestañas, botones y arrastrar y soltar.
