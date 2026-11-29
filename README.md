@@ -33,6 +33,45 @@ npx eas-cli init
 npx eas-cli build --platform all --profile production
 ```
 
+## APK de uso personal (Android)
+
+Ya hay un APK **release standalone** generado en:
+
+```
+builds/manga-reader-1.0.0-arm64.apk
+```
+
+- Versión 1.0.0, package `com.drenepiedra.mangareader`.
+- 26.6 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
+- Lleva el bundle de JavaScript dentro: **no necesita Expo Go, Metro ni servidor**.
+- Firmado con la clave de depuración: sirve para uso personal, **no para Play Store**.
+- Permisos: INTERNET, VIBRATE y un permiso interno de AndroidX. Sin almacenamiento, cámara ni ubicación.
+
+### Instalar
+
+1. Copia el APK al teléfono (USB, Google Drive, Telegram, etc.).
+2. Ábrelo desde el gestor de archivos.
+3. Permite “Instalar apps desconocidas” para esa app y pulsa Instalar.
+4. Si Play Protect avisa por ser una firma de depuración, elige “Instalar de todos modos”.
+
+Por USB con depuración activada:
+
+```bash
+adb install -r builds/manga-reader-1.0.0-arm64.apk
+```
+
+Si el teléfono no es arm64 o falla la instalación, genera un APK universal:
+
+```bash
+npx expo prebuild --platform android --no-install
+cd android
+.\gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -x lint -x lintVitalRelease
+```
+
+Requisitos del build local: Android SDK 37.0, Build-Tools 37.0.0, CMake 3.22.1, NDK
+27.1.12297006, JDK 21 y Node 22.13+. El APK queda en
+`android/app/build/outputs/apk/release/app-release.apk`.
+
 ## Publicación en tiendas
 
 La app está preparada para App Store y Google Play:

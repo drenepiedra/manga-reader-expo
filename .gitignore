@@ -20,3 +20,6 @@ Thumbs.db
 *.mobileprovision
 google-services.json
 GoogleService-Info.plist
+builds/
+*.apk
+*.aab
