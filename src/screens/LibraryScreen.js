@@ -335,43 +335,58 @@ export default function LibraryScreen({
   const renderDocCard = (doc) => {
     const isSelected = selected.has(doc.id);
     return (
-      <Pressable
-        key={doc.id}
-        onPress={() => (selectMode ? toggleSelected(doc.id) : onOpenDoc(doc.id))}
-        onLongPress={() => {
-          if (!selectMode) setSheet({ type: 'actions', doc });
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={
-          selectMode
-            ? `${isSelected ? 'Deseleccionar' : 'Seleccionar'} ${documentLabel(doc)}`
-            : `Abrir ${documentLabel(doc)}`
-        }
-        accessibilityHint={docMeta(doc)}
-        accessibilityState={selectMode ? { selected: isSelected } : undefined}
-        style={{ width: itemW }}
-      >
-        <View style={{ height: itemW * 1.5 }}>
-          <Cover doc={doc} width={itemW} height={itemW * 1.5} />
+      <View key={doc.id} style={{ width: itemW }}>
+        <View style={{ position: 'relative' }}>
+          <Pressable
+            onPress={() => (selectMode ? toggleSelected(doc.id) : onOpenDoc(doc.id))}
+            onLongPress={() => {
+              if (!selectMode) setSheet({ type: 'actions', doc });
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={
+              selectMode
+                ? `${isSelected ? 'Deseleccionar' : 'Seleccionar'} ${documentLabel(doc)}`
+                : `Abrir ${documentLabel(doc)}`
+            }
+            accessibilityHint={docMeta(doc)}
+            accessibilityState={selectMode ? { selected: isSelected } : undefined}
+            style={{ width: itemW }}
+          >
+            <View style={{ height: itemW * 1.5 }}>
+              <Cover doc={doc} width={itemW} height={itemW * 1.5} />
 
-          {selectMode ? (
-            <View
-              style={[
-                styles.check,
-                {
-                  borderColor: isSelected ? t.text : 'rgba(255,255,255,0.85)',
-                  backgroundColor: isSelected ? t.text : 'rgba(0,0,0,0.35)',
-                },
-              ]}
-            >
-              {isSelected ? <Ionicons name="checkmark" size={16} color={t.bg} /> : null}
+              {selectMode ? (
+                <View
+                  style={[
+                    styles.check,
+                    {
+                      borderColor: isSelected ? t.text : 'rgba(255,255,255,0.85)',
+                      backgroundColor: isSelected ? t.text : 'rgba(0,0,0,0.35)',
+                    },
+                  ]}
+                >
+                  {isSelected ? <Ionicons name="checkmark" size={16} color={t.bg} /> : null}
+                </View>
+              ) : null}
+
+              {!selectMode && doc.favorite ? (
+                <View style={styles.favBadge}>
+                  <Ionicons name="heart" size={12} color="#ff453a" />
+                </View>
+              ) : null}
             </View>
-          ) : (
+
+            <Text style={[styles.name, { color: t.text }]} numberOfLines={1}>
+              {documentLabel(doc)}
+            </Text>
+            <Text style={[styles.meta, { color: t.muted }]} numberOfLines={1}>
+              {docMeta(doc)}
+            </Text>
+          </Pressable>
+
+          {!selectMode ? (
             <Pressable
-              onPress={(event) => {
-                if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
-                setSheet({ type: 'actions', doc });
-              }}
+              onPress={() => setSheet({ type: 'actions', doc })}
               accessibilityRole="button"
               accessibilityLabel={`Opciones de ${documentLabel(doc)}`}
               hitSlop={8}
@@ -379,22 +394,9 @@ export default function LibraryScreen({
             >
               <Ionicons name="ellipsis-horizontal" size={14} color="#ffffff" />
             </Pressable>
-          )}
-
-          {!selectMode && doc.favorite ? (
-            <View style={styles.favBadge}>
-              <Ionicons name="heart" size={12} color="#ff453a" />
-            </View>
           ) : null}
         </View>
-
-        <Text style={[styles.name, { color: t.text }]} numberOfLines={1}>
-          {documentLabel(doc)}
-        </Text>
-        <Text style={[styles.meta, { color: t.muted }]} numberOfLines={1}>
-          {docMeta(doc)}
-        </Text>
-      </Pressable>
+      </View>
     );
   };
 
@@ -750,7 +752,7 @@ export default function LibraryScreen({
           label="Agrupar por series"
           onPress={() => setGroupSeries((value) => !value)}
           right={
-            <View pointerEvents="none">
+            <View style={{ pointerEvents: 'none' }}>
               <Switch
                 value={groupSeries}
                 trackColor={{ false: t.line, true: '#34c759' }}
