@@ -41,11 +41,11 @@ Ya hay un APK **release standalone** generado en:
 builds/manga-reader-1.0.0-arm64.apk
 ```
 
-También hay una copia idéntica como `builds/manga-reader-1.0.0-arm64-fixed.apk` para evitar
-que el navegador descargue una versión antigua en caché.
+La compilación más reciente también está como `builds/manga-reader-1.0.0-arm64-v2.apk` y
+`builds/manga-reader-1.0.0-arm64-fixed.apk` para evitar descargas antiguas en caché.
 
 - Versión 1.0.0, package `com.drenepiedra.mangareader`.
-- 35.3 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
+- 35.4 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
 - Lleva el bundle de JavaScript dentro: **no necesita Expo Go, Metro ni servidor**.
 - Firmado con la clave de depuración: sirve para uso personal, **no para Play Store**.
 - Permisos: INTERNET, VIBRATE, WAKE_LOCK, estado de red, descarga sin notificación y un permiso
@@ -104,13 +104,13 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 
 | Formato | Web | Móvil | Notas |
 | --- | --- | --- | --- |
-| PDF | ✅ | ✅ | Visor PDF.js en web y visor nativo dentro de la app en móvil. |
+| PDF | ✅ | ✅ | Visor PDF.js en web y visor nativo dentro de la app en móvil; portada nativa. |
 | EPUB | ✅ | Texto | Capítulos, estilos e imágenes en web. En móvil se muestra el texto. |
-| DOCX | ✅ | Texto | Texto e imágenes en web; texto en móvil. |
-| DOC | ✅ | ✅ | Word 97-2003: texto extraído (sin diseño). |
+| DOCX | ✅ | Texto | Texto nativo en móvil; en web se conserva el HTML del documento. |
+| DOC | ✅ | Texto | Word 97-2003: texto extraído (sin diseño). |
 | TXT | ✅ | ✅ | UTF-8 / UTF-16 con detección automática. |
 | CBZ | ✅ | ✅ | ZIP de imágenes, orden natural de páginas. |
-| CBR | ✅ | ✅ | Web y móvil: motor RAR (RAR4/RAR5). En móvil se ejecuta en un WebView local. |
+| CBR | ✅ | ✅ | Web y móvil: motor RAR (RAR4/RAR5). En móvil se extrae nativamente con junrar. |
 | JPG/PNG/WEBP/GIF | ✅ | ✅ | Varias imágenes seleccionadas se agrupan en un manga. |
 
 ### Notas sobre CBR
@@ -120,9 +120,9 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 - También se aceptan imágenes sin extensión dentro del archivo (se detectan por sus bytes).
 - En web se usa un motor RAR WebAssembly que soporta RAR4 y RAR5. Si Brave bloquea WebAssembly
   (Escudos muy estrictos), se intenta el motor JavaScript puro, que cubre RAR4.
-- En móvil se usa el mismo motor WebAssembly dentro de un WebView oculto, así que también admite
-  RAR4 y RAR5 sin abrir otra aplicación. El archivo se procesa localmente y no sale del dispositivo.
-  Si el WebView no está disponible, se intenta el motor JavaScript puro (RAR4).
+- En móvil se extrae directamente con **junrar**, que admite RAR4, RAR5 y RAR7, sin abrir otra
+  aplicación. El archivo se procesa localmente y no sale del dispositivo. Se mantiene el motor
+  WebView/WASM y el motor puro como respaldos.
 - No se pueden abrir RAR cifrados con contraseña ni archivos divididos en partes (`part1`, `part2`…).
 
 ## Lectura
@@ -187,7 +187,8 @@ invalidar la caché anterior.
 - `src/metadata.js`: lectura de `ComicInfo.xml` y serie deducida.
 - `src/format.js`: detección de formatos y metadatos de cada uno.
 - `src/lib/`: lectores de EPUB, DOCX, DOC, CBZ, CBR, PDF.js y utilidades de bytes/HTML.
-- `src/lib/rarEngineHtml.native.js`: WebView oculto que ejecuta el motor UnRAR en móvil.
+- `src/lib/rarEngineHtml.native.js`: WebView de respaldo para extraer CBR en móvil.
+- `modules/manga-tools/`: módulo nativo Android (junrar para CBR, texto DOCX y miniaturas PDF).
 - `src/lib/unrarEngine.native.js`: motor UnRAR + WASM embebidos (generado, no editar a mano).
 - `scripts/generate-rar-engine.mjs`: regenera el motor embebido desde `public/unrar/`.
 - `src/readers/`: visores web/móvil para HTML, PDF y páginas con zoom.
@@ -205,5 +206,6 @@ invalidar la caché anterior.
 
 - Descompresor RAR puro en JS: [unrar-js](https://github.com/kaeff/unrar.js) (MIT), port de bitjs.
 - Motor RAR WebAssembly: [@unrar-browser/core](https://github.com/DavidKk/unrar-browser-wasm) (MIT).
+- Extracción RAR nativa: [junrar](https://github.com/junrar/junrar) (MIT).
 - PDF.js: [Mozilla](https://mozilla.github.io/pdf.js/) (Apache 2.0), visor y portadas de PDF.
 - JSZip: [Stuk/jszip](https://github.com/Stuk/jszip) (MIT), para CBZ/EPUB/DOCX.

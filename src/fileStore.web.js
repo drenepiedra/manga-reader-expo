@@ -103,3 +103,7 @@ export async function bytesFromUri(uri) {
   }
   return new Uint8Array(await response.arrayBuffer());
 }
+
+export function getFilePath() {
+  return null;
+}

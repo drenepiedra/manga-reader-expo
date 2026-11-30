@@ -14,7 +14,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IconButton from '../components/IconButton';
 import { formatLabel, isPageFormat } from '../format';
-import { loadImagePages, readDocBytes } from '../importer';
+import { loadImagePages, readDocBytes, readDocPath } from '../importer';
 import { cachePages, readCachedPages } from '../pageCache';
 import { decodeTextSmart } from '../lib/bytes';
 import { textToHtml, wrapHtmlDocument } from '../lib/html';
@@ -322,7 +322,7 @@ export default function ReaderScreen({
         } else if (doc.format === 'cbz' || doc.format === 'cbr') {
           sources = await readCachedPages(doc);
           if (!sources) {
-            const comic = await parseComic(await readDocBytes(doc, 0));
+            const comic = await parseComic(await readDocBytes(doc, 0), readDocPath(doc));
             sources = comic.pages;
             cachePages(doc, sources)
               .then((manifest) => {
@@ -342,18 +342,22 @@ export default function ReaderScreen({
         } else if (doc.format === 'epub') {
           const parsed = await parseEpub(await readDocBytes(doc, 0));
           next = { status: 'html', html: parsed.html, text: parsed.text };
-        } else if (doc.format === 'docx') {
-          const parsed = await parseDocx(await readDocBytes(doc, 0), doc.title);
-          next = { status: 'html', html: parsed.html, text: parsed.text };
-        } else if (doc.format === 'doc') {
-          const parsed = parseDoc(await readDocBytes(doc, 0), doc.title);
-          next = {
-            status: 'html',
-            html: parsed.html,
-            text: parsed.text,
-            notice:
-              'El formato DOC (Word 97-2003) se muestra como texto extraído. Para conservar el diseño, guárdalo como DOCX o PDF.',
-          };
+        } else if (doc.format === 'docx' || doc.format === 'doc') {
+          const bytes = await readDocBytes(doc, 0);
+          const isZip = bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+          if (isZip) {
+            const parsed = await parseDocx(bytes, doc.title, readDocPath(doc));
+            next = { status: 'html', html: parsed.html, text: parsed.text };
+          } else {
+            const parsed = parseDoc(bytes, doc.title);
+            next = {
+              status: 'html',
+              html: parsed.html,
+              text: parsed.text,
+              notice:
+                'El formato DOC (Word 97-2003) se muestra como texto extraído. Para conservar el diseño, guárdalo como DOCX o PDF.',
+            };
+          }
         } else if (doc.format === 'txt') {
           const text = decodeTextSmart(await readDocBytes(doc, 0));
           next = {

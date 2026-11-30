@@ -1,7 +1,8 @@
 import JSZip from 'jszip';
-import { decodeEntities, escapeHtml, stripHtml, wrapHtmlDocument } from './html';
+import { decodeEntities, escapeHtml, stripHtml, textToHtml, wrapHtmlDocument } from './html';
 import { resolvePath } from './paths';
 import { imageMimeFor } from '../format';
+import MangaTools, { localPath } from './mangaTools';
 
 function getEntry(zip, path) {
   if (!path) return null;
@@ -42,7 +43,22 @@ function parseRels(xml) {
 const TOKEN_RE =
   /<w:t\b[^>]*>([\s\S]*?)<\/w:t>|<w:tab\b[^>]*\/?>|<w:br\b[^>]*\/?>|<a:blip\b[^>]*?r:(?:embed|link)="([^"]+)"[^>]*?\/?>|<v:imagedata\b[^>]*?r:id="([^"]+)"[^>]*?\/?>/gi;
 
-export async function parseDocx(arrayBuffer, fallbackTitle = '') {
+export async function parseDocx(arrayBuffer, fallbackTitle = '', filePath = null) {
+  if (MangaTools && typeof MangaTools.docxText === 'function' && filePath) {
+    try {
+      const nativeText = await MangaTools.docxText(localPath(filePath));
+      if (nativeText && nativeText.trim()) {
+        return {
+          title: fallbackTitle,
+          html: wrapHtmlDocument(textToHtml(nativeText), fallbackTitle),
+          text: nativeText,
+        };
+      }
+    } catch (error) {
+      // Respaldo con JSZip.
+    }
+  }
+
   const zip = await JSZip.loadAsync(arrayBuffer);
   const documentXml = await readText(zip, 'word/document.xml');
   if (!documentXml) throw new Error('El DOCX no contiene word/document.xml.');

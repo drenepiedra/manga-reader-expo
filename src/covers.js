@@ -1,11 +1,11 @@
 import { deleteCacheFile, getCacheFile, putCacheFile } from './fileStore';
-import { readDocBytes } from './importer';
+import { readDocBytes, readDocPath } from './importer';
 import { decodeTextSmart, encodeUtf8 } from './lib/bytes';
 import { sniffArchive } from './lib/comic';
 import { extractCbrCover } from './lib/cbr';
 import { coverFromDocx, coverFromEpub, coverFromZip } from './lib/coverSources';
 import { detectImageMime } from './lib/archive';
-import { makePdfThumbnail, makeThumbnail } from './lib/thumb';
+import { isCoverAvailable, makeDocxCover, makePdfThumbnail, makeThumbnail } from './lib/thumb';
 import { imageMimeFor } from './format';
 
 const cache = new Map();
@@ -24,7 +24,8 @@ async function generateCover(doc) {
     if (!doc || !doc.files || !doc.files.length) return null;
 
     if (doc.format === 'pdf') {
-      return await makePdfThumbnail(await readDocBytes(doc, 0));
+      const path = readDocPath(doc);
+      return await makePdfThumbnail(path ? null : await readDocBytes(doc, 0), path);
     }
 
     const buffer = await readDocBytes(doc, 0);
@@ -39,14 +40,21 @@ async function generateCover(doc) {
     } else if (doc.format === 'cbz' || doc.format === 'cbr') {
       const kind = sniffArchive(buffer);
       if (kind === 'rar') {
-        source = await extractCbrCover(buffer);
+        source = await extractCbrCover(buffer, readDocPath(doc));
       } else {
         source = await coverFromZip(buffer);
       }
     } else if (doc.format === 'epub') {
       source = await coverFromEpub(buffer);
     } else if (doc.format === 'docx') {
-      source = await coverFromDocx(buffer);
+      try {
+        source = await coverFromDocx(buffer);
+      } catch (error) {
+        source = null;
+      }
+      if (!source) {
+        source = await makeDocxCover(readDocPath(doc));
+      }
     } else {
       return null;
     }
@@ -75,7 +83,11 @@ export function loadCover(doc) {
       const stored = await getCacheFile(keyFor(doc.id));
       if (stored && stored.length) {
         const url = decodeTextSmart(stored);
-        if (typeof url === 'string' && url.startsWith('data:image/')) {
+        if (
+          typeof url === 'string' &&
+          (url.startsWith('data:image/') || url.startsWith('file://') || url.startsWith('blob:')) &&
+          (await isCoverAvailable(url))
+        ) {
           cache.set(doc.id, url);
           return url;
         }

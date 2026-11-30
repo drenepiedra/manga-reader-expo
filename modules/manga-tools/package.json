@@ -1,0 +1,7 @@
+{
+  "name": "manga-tools",
+  "version": "0.1.0",
+  "description": "Native CBR extraction and PDF/DOCX tools for Manga Reader",
+  "main": "index.js",
+  "license": "MIT"
+}

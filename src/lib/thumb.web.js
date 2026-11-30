@@ -67,3 +67,13 @@ export async function makePdfThumbnail(value) {
     return null;
   }
 }
+
+export async function isCoverAvailable(uri) {
+  return Boolean(uri);
+}
+
+
+export async function makeDocxCover() {
+  return null;
+}
+

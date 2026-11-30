@@ -18,6 +18,10 @@ function pathFor(key) {
   return `${ROOT}${encodeURIComponent(key)}.bin`;
 }
 
+export function getFilePath(key) {
+  return pathFor(key);
+}
+
 export async function putFile(key, bytes) {
   await ensureRoot();
   await FileSystem.writeAsStringAsync(pathFor(key), toBase64(bytes), {

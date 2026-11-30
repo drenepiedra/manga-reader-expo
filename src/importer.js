@@ -1,5 +1,5 @@
 import { pickLocalFiles } from './localFiles';
-import { deleteFile, getFile, putFile } from './fileStore';
+import { deleteFile, getFile, getFilePath, putFile } from './fileStore';
 import { formatOf, imageMimeFor, isImageFormat } from './format';
 import { naturalCompare, nameWithoutExt } from './lib/paths';
 import { toUint8 } from './lib/bytes';
@@ -121,6 +121,11 @@ export async function readDocBytes(doc, index = 0) {
     throw new Error('No se encontraron los datos del archivo. Vuelve a importarlo.');
   }
   return bytes;
+}
+
+export function readDocPath(doc, index = 0) {
+  if (!doc || !doc.files || !doc.files[index]) return null;
+  return getFilePath(doc.files[index].key);
 }
 
 export async function deleteDocumentFiles(doc) {

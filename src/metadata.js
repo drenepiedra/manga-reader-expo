@@ -2,7 +2,7 @@ import { extractCbrComicInfo } from './lib/cbr';
 import { inferSeries } from './lib/comicInfo';
 import { comicInfoFromZip } from './lib/comicMetadata';
 import { sniffArchive } from './lib/comic';
-import { readDocBytes } from './importer';
+import { readDocBytes, readDocPath } from './importer';
 
 export async function enrichDoc(doc) {
   if (!doc || (doc.format !== 'cbz' && doc.format !== 'cbr')) {
@@ -14,7 +14,7 @@ export async function enrichDoc(doc) {
     let comic = null;
 
     if (sniffArchive(buffer) === 'rar') {
-      comic = await extractCbrComicInfo(buffer);
+      comic = await extractCbrComicInfo(buffer, readDocPath(doc));
     } else {
       comic = await comicInfoFromZip(buffer);
     }

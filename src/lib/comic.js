@@ -19,10 +19,10 @@ export function sniffArchive(value) {
   return 'unknown';
 }
 
-export async function parseComic(value) {
+export async function parseComic(value, filePath = null) {
   const kind = sniffArchive(value);
   if (kind === 'zip') return parseCbz(value);
-  if (kind === 'rar') return parseCbr(value);
+  if (kind === 'rar') return parseCbr(value, filePath);
   if (kind === '7z') {
     throw new Error(
       'Este archivo es un 7z, no un RAR/ZIP. Extrae las imágenes y vuelve a empaquetarlas como CBZ (ZIP) para poder leerlo.'
