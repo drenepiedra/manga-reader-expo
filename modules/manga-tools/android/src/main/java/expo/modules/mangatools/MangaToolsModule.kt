@@ -115,9 +115,17 @@ class MangaToolsModule : Module() {
         val output = File(outDir, "item_${index}$suffix")
         index++
 
-        FileOutputStream(output).use { stream ->
-          archive.extractFile(header, stream)
+        // Una entrada dañada no debe impedir leer el resto del cómic.
+        val extracted = try {
+          FileOutputStream(output).use { stream ->
+            archive.extractFile(header, stream)
+          }
+          true
+        } catch (error: Throwable) {
+          output.delete()
+          false
         }
+        if (!extracted) continue
 
         if (mode == "comicInfo") {
           results.add(mapOf("name" to name, "path" to output.absolutePath, "size" to output.length()))
@@ -140,7 +148,7 @@ class MangaToolsModule : Module() {
   }
 
   private fun isImageExtension(extension: String): Boolean {
-    return extension in setOf("jpg", "jpeg", "png", "webp", "gif", "avif", "bmp", "svg")
+    return extension in setOf("jpg", "jpeg", "jpe", "jfif", "png", "webp", "gif", "avif", "bmp", "svg")
   }
 
   private fun looksLikeImage(file: File): Boolean {

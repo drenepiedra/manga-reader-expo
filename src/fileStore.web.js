@@ -123,6 +123,16 @@ export async function bytesFromUri(uri) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
+// En web no existen rutas de archivo persistentes: las páginas se guardan en
+// IndexedDB y se sirven como blob URLs mientras la app está abierta.
+export async function fileExists(uri) {
+  return typeof uri === 'string' && (uri.startsWith('data:') || uri.startsWith('blob:'));
+}
+
+export async function deleteUri() {
+  // Los blob URLs se liberan con releasePageUri.
+}
+
 export function getFilePath() {
   return null;
 }

@@ -193,7 +193,8 @@ describe('componentes', () => {
         {null}
       </Sheet>
     );
-    expect(screen.queryByText('Opciones')).toBeNull();
+    // La hoja se desmonta al terminar su animación de salida.
+    await waitFor(() => expect(screen.queryByText('Opciones')).toBeNull());
   });
 });
 
@@ -272,7 +273,8 @@ describe('LibraryScreen', () => {
     expect(screen.getByText('Ordenar por')).toBeTruthy();
 
     await fireEvent.press(screen.getByLabelText('Título A-Z'));
-    expect(screen.queryByText('Ordenar por')).toBeNull();
+    // La hoja se cierra con animación; esperamos a que se desmonte.
+    await waitFor(() => expect(screen.queryByText('Ordenar por')).toBeNull());
     expect(screen.getByText('Título A-Z')).toBeTruthy();
 
     // Restaura el orden de módulo para otros tests.

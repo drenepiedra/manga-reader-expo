@@ -2,9 +2,17 @@ jest.mock('../src/fileStore', () => ({
   getCacheFile: jest.fn(),
   putCacheFile: jest.fn(),
   deleteCacheFile: jest.fn(),
+  fileExists: jest.fn(),
+  deleteUri: jest.fn(),
 }));
 
-import { deleteCacheFile, getCacheFile, putCacheFile } from '../src/fileStore';
+import {
+  deleteCacheFile,
+  deleteUri,
+  fileExists,
+  getCacheFile,
+  putCacheFile,
+} from '../src/fileStore';
 import {
   cachePages,
   deletePageCache,
@@ -17,6 +25,8 @@ describe('pageCache', () => {
     getCacheFile.mockResolvedValue(null);
     putCacheFile.mockResolvedValue(undefined);
     deleteCacheFile.mockResolvedValue(undefined);
+    fileExists.mockResolvedValue(true);
+    deleteUri.mockResolvedValue(undefined);
   });
 
   describe('readCachedPages', () => {
@@ -49,6 +59,31 @@ describe('pageCache', () => {
       expect(pages[0]).toEqual({ name: '', mime: 'image/jpeg', bytes: PNG_BYTES });
       expect(pages[1]).toEqual({ name: 'b.png', mime: 'image/jpeg', bytes: PNG_BYTES });
     });
+
+    it('reutiliza rutas de CBR extraído sin leer sus bytes', async () => {
+      const pages = await readCachedPages({
+        pages: [
+          { key: 'page:1:0', uri: 'file:///tmp/page-0.jpg', name: 'p1.jpg', mime: 'image/jpeg' },
+        ],
+      });
+
+      expect(pages).toEqual([
+        {
+          name: 'p1.jpg',
+          mime: 'image/jpeg',
+          uri: 'file:///tmp/page-0.jpg',
+          size: 0,
+        },
+      ]);
+      expect(getCacheFile).not.toHaveBeenCalled();
+    });
+
+    it('devuelve null si un archivo extraído ya no existe', async () => {
+      fileExists.mockResolvedValue(false);
+      await expect(
+        readCachedPages({ pages: [{ key: 'page:1:0', uri: 'file:///tmp/page-0.jpg' }] })
+      ).resolves.toBeNull();
+    });
   });
 
   describe('cachePages', () => {
@@ -66,6 +101,24 @@ describe('pageCache', () => {
       expect(manifest).toEqual([
         { key: 'page:doc1:0', name: 'a.png', mime: 'image/png', size: PNG_BYTES.length },
         { key: 'page:doc1:1', name: '', mime: 'image/jpeg', size: PNG_BYTES.length },
+      ]);
+    });
+
+    it('guarda la ruta de una página ya extraída sin copiar sus bytes', async () => {
+      const manifest = await cachePages(
+        { id: 'doc1' },
+        [{ name: 'p1.jpg', mime: 'image/jpeg', uri: 'file:///tmp/page-0.jpg', size: 99 }]
+      );
+
+      expect(putCacheFile).not.toHaveBeenCalled();
+      expect(manifest).toEqual([
+        {
+          key: 'page:doc1:0',
+          uri: 'file:///tmp/page-0.jpg',
+          name: 'p1.jpg',
+          mime: 'image/jpeg',
+          size: 99,
+        },
       ]);
     });
 
@@ -92,11 +145,20 @@ describe('pageCache', () => {
       expect(deleteCacheFile).toHaveBeenCalledWith('b');
     });
 
+    it('borra también los archivos de páginas extraídas de CBR', async () => {
+      await deletePageCache({
+        pages: [{ key: 'page:1:0', uri: 'file:///tmp/page-0.jpg' }],
+      });
+      expect(deleteUri).toHaveBeenCalledWith('file:///tmp/page-0.jpg');
+      expect(deleteCacheFile).toHaveBeenCalledWith('page:1:0');
+    });
+
     it('tolera documentos sin páginas', async () => {
       await deletePageCache(null);
       await deletePageCache({});
       await deletePageCache({ pages: [] });
       expect(deleteCacheFile).not.toHaveBeenCalled();
+      expect(deleteUri).not.toHaveBeenCalled();
     });
   });
 });

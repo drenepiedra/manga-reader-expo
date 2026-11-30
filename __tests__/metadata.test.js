@@ -1,5 +1,6 @@
 jest.mock('../src/importer', () => ({
   readDocBytes: jest.fn(),
+  readDocHeader: jest.fn(),
   readDocPath: jest.fn(),
 }));
 
@@ -7,7 +8,7 @@ jest.mock('../src/lib/cbr', () => ({
   extractCbrComicInfo: jest.fn(),
 }));
 
-import { readDocBytes, readDocPath } from '../src/importer';
+import { readDocBytes, readDocHeader, readDocPath } from '../src/importer';
 import { extractCbrComicInfo } from '../src/lib/cbr';
 import { enrichDoc } from '../src/metadata';
 import { encodeUtf8 } from '../src/lib/bytes';
@@ -16,6 +17,7 @@ import { COMIC_INFO_XML, PNG_BYTES, buildCbz, buildZip } from './helpers/fixture
 describe('metadata/enrichDoc', () => {
   beforeEach(() => {
     readDocBytes.mockResolvedValue(PNG_BYTES);
+    readDocHeader.mockResolvedValue(Uint8Array.from([0x50, 0x4b, 0x03, 0x04]));
     readDocPath.mockReturnValue('/files/comic.cbr');
     extractCbrComicInfo.mockResolvedValue(null);
   });
@@ -58,17 +60,30 @@ describe('metadata/enrichDoc', () => {
     });
   });
 
-  it('usa el extractor nativo/web de CBR cuando el archivo es RAR', async () => {
-    readDocBytes.mockResolvedValue(Uint8Array.from([0x52, 0x61, 0x72, 0x21, 0x00]));
+  it('usa el extractor nativo de CBR cuando hay ruta local', async () => {
+    readDocHeader.mockResolvedValue(Uint8Array.from([0x52, 0x61, 0x72, 0x21, 0x00]));
     extractCbrComicInfo.mockResolvedValue({ series: 'Rar Series', number: 2 });
 
     const result = await enrichDoc({ format: 'cbr', title: 'Rar 2' });
 
+    // Con ruta nativa no hace falta cargar el CBR completo en memoria.
+    expect(extractCbrComicInfo).toHaveBeenCalledWith(null, '/files/comic.cbr');
+    expect(result.comic).toEqual({ series: 'Rar Series', number: 2 });
+  });
+
+  it('usa los bytes del CBR en web o sin ruta local', async () => {
+    readDocHeader.mockResolvedValue(Uint8Array.from([0x52, 0x61, 0x72, 0x21, 0x00]));
+    readDocPath.mockReturnValue(null);
+    readDocBytes.mockResolvedValue(Uint8Array.from([0x52, 0x61, 0x72, 0x21, 0x00]));
+    extractCbrComicInfo.mockResolvedValue({ series: 'Rar Web', number: 3 });
+
+    const result = await enrichDoc({ format: 'cbr', title: 'Rar 3' });
+
     expect(extractCbrComicInfo).toHaveBeenCalledWith(
       Uint8Array.from([0x52, 0x61, 0x72, 0x21, 0x00]),
-      '/files/comic.cbr'
+      null
     );
-    expect(result.comic).toEqual({ series: 'Rar Series', number: 2 });
+    expect(result.comic).toEqual({ series: 'Rar Web', number: 3 });
   });
 
   it('marca comprobado aunque falle la lectura', async () => {
