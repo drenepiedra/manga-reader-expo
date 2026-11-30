@@ -163,9 +163,11 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 - En móvil se extrae directamente con **junrar**, que admite RAR4, RAR5 y RAR7, sin abrir otra
   aplicación. El archivo se procesa localmente y no sale del dispositivo. Se mantiene el motor
   WebView/WASM y el motor puro como respaldos.
-- En Android, la importación copia el archivo directamente al almacenamiento de la app (sin
-  convertirlo entero a base64) y la apertura lee solo la cabecera antes de extraer, para que los
-  CBR grandes no agoten la memoria.
+- En Android, la importación copia el archivo directamente al almacenamiento de la app en
+  segundo plano (una sola copia, sin pasar por la caché del selector y sin convertirlo entero a
+  base64) y la apertura lee solo la cabecera antes de extraer, para que los CBR grandes no agoten
+  la memoria. El respaldo en memoria solo se usa para archivos de 25 MB o menos; si un archivo
+  grande no se puede copiar, se muestra un aviso en lugar de cerrarse silenciosamente.
 - No se pueden abrir RAR cifrados con contraseña ni archivos divididos en partes (`part1`, `part2`…).
 
 ## Lectura
