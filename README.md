@@ -80,9 +80,9 @@ Ya hay un APK **release standalone** generado en:
 builds/manga-reader-1.0.0-arm64.apk
 ```
 
-La compilación más reciente también está como `builds/manga-reader-1.0.0-arm64-v3.apk`,
-`builds/manga-reader-1.0.0-arm64-v2.apk` y `builds/manga-reader-1.0.0-arm64-fixed.apk` para evitar
-descargas antiguas en caché.
+La compilación más reciente también está como `builds/manga-reader-1.0.0-arm64-v4.apk`
+(importación de archivos grandes sin cierres silenciosos), además de las anteriores
+`-v3`, `-v2` y `-fixed`, para evitar descargas antiguas en caché.
 
 - Versión 1.0.0, package `com.drenepiedra.mangareader`.
 - 35.4 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
