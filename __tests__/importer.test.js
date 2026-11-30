@@ -4,13 +4,24 @@ jest.mock('../src/localFiles', () => ({
 
 jest.mock('../src/fileStore', () => ({
   putFile: jest.fn(),
+  putFileFromUri: jest.fn(),
   getFile: jest.fn(),
   getFilePath: jest.fn(),
+  getUriSize: jest.fn(),
   deleteFile: jest.fn(),
+  readFileHeader: jest.fn(),
+  readUriHeader: jest.fn(),
 }));
 
 import { pickLocalFiles } from '../src/localFiles';
-import { deleteFile, getFile, getFilePath, putFile } from '../src/fileStore';
+import {
+  deleteFile,
+  getFile,
+  getFilePath,
+  getUriSize,
+  putFile,
+  putFileFromUri,
+} from '../src/fileStore';
 import {
   deleteDocumentFiles,
   importAssets,
@@ -22,15 +33,23 @@ import {
 import { encodeUtf8 } from '../src/lib/bytes';
 import { JPEG_BYTES, PNG_BYTES } from './helpers/fixtures';
 
-function asset(name, { mime = '', bytes = PNG_BYTES } = {}) {
-  return { name, mime, size: bytes.length, read: jest.fn().mockResolvedValue(bytes) };
+function asset(name, { mime = '', bytes = PNG_BYTES, uri, size } = {}) {
+  return {
+    name,
+    mime,
+    size: size != null ? size : bytes.length,
+    uri,
+    read: jest.fn().mockResolvedValue(bytes),
+  };
 }
 
 describe('importer', () => {
   beforeEach(() => {
     putFile.mockResolvedValue(undefined);
+    putFileFromUri.mockResolvedValue(PNG_BYTES.length);
     getFile.mockResolvedValue(PNG_BYTES);
     getFilePath.mockImplementation((key) => `/files/${key}.bin`);
+    getUriSize.mockResolvedValue(0);
     deleteFile.mockResolvedValue(undefined);
     pickLocalFiles.mockResolvedValue([]);
   });
@@ -87,6 +106,54 @@ describe('importer', () => {
       expect(result.docs).toEqual([]);
       expect(result.skipped).toEqual([{ name: 'comic.pdf', reason: 'sin espacio' }]);
       expect(deleteFile).toHaveBeenCalledWith(expect.stringMatching(/:0$/));
+    });
+
+    it('copia desde la URI sin leer el archivo en memoria', async () => {
+      const big = asset('gigante.cbr', { uri: 'content://docs/1', size: 150 * 1024 * 1024 });
+      putFileFromUri.mockResolvedValueOnce(150 * 1024 * 1024);
+      const result = await importAssets([big]);
+
+      expect(result.skipped).toEqual([]);
+      expect(result.docs).toHaveLength(1);
+      expect(result.docs[0].format).toBe('cbr');
+      expect(result.docs[0].size).toBe(150 * 1024 * 1024);
+      expect(putFileFromUri).toHaveBeenCalledWith(expect.stringMatching(/:0$/), 'content://docs/1');
+      expect(big.read).not.toHaveBeenCalled();
+      expect(putFile).not.toHaveBeenCalled();
+    });
+
+    it('no carga en memoria un archivo grande si la copia falla', async () => {
+      const big = asset('gigante.cbr', { uri: 'content://docs/1', size: 150 * 1024 * 1024 });
+      putFileFromUri.mockRejectedValueOnce(new Error('sin espacio'));
+      const result = await importAssets([big]);
+
+      expect(result.docs).toEqual([]);
+      expect(result.skipped).toHaveLength(1);
+      expect(result.skipped[0].reason).toMatch(/espacio libre/);
+      expect(big.read).not.toHaveBeenCalled();
+      expect(deleteFile).toHaveBeenCalledWith(expect.stringMatching(/:0$/));
+    });
+
+    it('consulta el tamaño si la copia falla y el asset no lo trae', async () => {
+      const big = asset('gigante.cbz', { uri: 'content://docs/2', size: 0 });
+      putFileFromUri.mockRejectedValueOnce(new Error('fallo'));
+      getUriSize.mockResolvedValueOnce(120 * 1024 * 1024);
+      const result = await importAssets([big]);
+
+      expect(getUriSize).toHaveBeenCalledWith('content://docs/2');
+      expect(result.skipped[0].reason).toMatch(/espacio libre/);
+      expect(big.read).not.toHaveBeenCalled();
+    });
+
+    it('usa el respaldo en memoria solo para archivos pequeños', async () => {
+      const small = asset('pequeno.pdf', { uri: 'content://docs/3' });
+      putFileFromUri.mockRejectedValueOnce(new Error('fallo'));
+      const result = await importAssets([small]);
+
+      expect(result.skipped).toEqual([]);
+      expect(result.docs).toHaveLength(1);
+      expect(small.read).toHaveBeenCalled();
+      expect(putFile).toHaveBeenCalledWith(expect.stringMatching(/:0$/), PNG_BYTES);
     });
 
     it('agrupa varias imágenes en un solo documento ordenado', async () => {

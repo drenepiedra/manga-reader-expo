@@ -58,6 +58,11 @@ export async function putFileFromUri() {
   throw new Error('La copia directa solo está disponible en la app móvil.');
 }
 
+export async function getUriSize() {
+  // En web el tamaño ya viene del File seleccionado; no hace falta consultarlo.
+  return 0;
+}
+
 export async function readFileHeader(key, length = 16) {
   const bytes = await getFile(key);
   return bytes ? bytes.subarray(0, length) : new Uint8Array(0);

@@ -32,8 +32,26 @@ export async function putFile(key, bytes) {
 export async function putFileFromUri(key, uri) {
   await ensureRoot();
   const destination = pathFor(key);
+
+  // Si el origen es un archivo local (p. ej. la caché del picker en iOS),
+  // moverlo es instantáneo y no duplica el espacio en disco.
+  if (String(uri).startsWith('file://')) {
+    try {
+      await FileSystem.moveAsync({ from: uri, to: destination });
+      const info = await FileSystem.getInfoAsync(destination);
+      return Number(info.size) || 0;
+    } catch (error) {
+      // Volúmenes distintos o permisos: copiamos de forma normal.
+    }
+  }
+
   await FileSystem.copyAsync({ from: uri, to: destination });
   const info = await FileSystem.getInfoAsync(destination);
+  return Number(info.size) || 0;
+}
+
+export async function getUriSize(uri) {
+  const info = await FileSystem.getInfoAsync(uri);
   return Number(info.size) || 0;
 }
 

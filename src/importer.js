@@ -3,6 +3,7 @@ import {
   deleteFile,
   getFile,
   getFilePath,
+  getUriSize,
   putFile,
   putFileFromUri,
   readFileHeader,
@@ -21,21 +22,38 @@ function createId() {
     .slice(2, 6)}`;
 }
 
+// Límite para el respaldo en memoria: leer un archivo grande como base64
+// agota la RAM y cierra la app sin avisar (CBR/CBZ de 50-200 MB).
+const MAX_MEMORY_IMPORT = 25 * 1024 * 1024;
+
 async function storeAsset(docId, index, asset) {
   const key = `${docId}:${index}`;
   let size = 0;
+  let copyError = null;
 
-  // En Android, DocumentPicker ya deja el archivo en caché. Copiarlo
-  // directamente evita leer y convertir a base64 archivos CBR grandes.
+  // Copiamos (o movemos) el archivo directamente desde su URI, en segundo
+  // plano, sin cargarlo en memoria.
   if (asset.uri) {
     try {
       size = await putFileFromUri(key, asset.uri);
     } catch (error) {
+      copyError = error;
       size = 0;
     }
   }
 
   if (!size) {
+    if (copyError) {
+      let hint = Number(asset.size) || 0;
+      if (!hint && asset.uri) {
+        hint = await getUriSize(asset.uri).catch(() => 0);
+      }
+      if (!hint || hint > MAX_MEMORY_IMPORT) {
+        throw new Error(
+          'No se pudo copiar el archivo a la aplicación. Comprueba que haya espacio libre en el dispositivo e inténtalo de nuevo.'
+        );
+      }
+    }
     const bytes = toUint8(await asset.read());
     if (!bytes.length) throw new Error('El archivo está vacío.');
     await putFile(key, bytes);
