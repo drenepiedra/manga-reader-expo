@@ -36,7 +36,7 @@ export function formatOf(name = '', mime = '') {
   if (type.includes('wordprocessingml')) return 'docx';
   if (type.includes('msword')) return 'doc';
   if (type.includes('comicbook') || type.includes('x-cbz')) return 'cbz';
-  if (type.includes('rar')) return 'cbr';
+  if (type.includes('rar') || type.includes('x-cbr') || type.includes('comicbook-rar')) return 'cbr';
   if (type.startsWith('image/')) return 'images';
   if (type.startsWith('text/')) return 'txt';
   return null;

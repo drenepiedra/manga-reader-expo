@@ -170,14 +170,22 @@ export async function parseEpub(arrayBuffer) {
     if (!raw) continue;
 
     const baseDir = dirname(item.path);
-    let bodyMatch = raw.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    const bodyMatch = raw.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    const headMatch = raw.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
     let content = bodyMatch ? bodyMatch[1] : raw;
+
+    // Las hojas de estilo suelen estar enlazadas desde <head>; como solo
+    // conservamos el cuerpo, las incrustamos antes de procesar el contenido.
+    const headLinks = headMatch ? headMatch[1].match(/<link\b[^>]*>/gi) || [] : [];
+    const headStyles = await inlineStylesheets(zip, headLinks.join('\n'), baseDir);
+
     content = content
       .replace(/<\?xml[\s\S]*?\?>/gi, '')
       .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
       .replace(/<head\b[\s\S]*?<\/head>/gi, '');
 
     content = await inlineStylesheets(zip, content, baseDir);
+    content = `${headStyles}\n${content}`;
     content = await inlineImages(zip, content, baseDir);
     content = sanitize(content);
     sections.push(`<div class="epub-section">${content}</div>`);

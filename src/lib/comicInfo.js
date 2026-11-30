@@ -5,7 +5,8 @@ function tagValue(xml, tag) {
     new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i')
   );
   if (!match) return '';
-  return decodeEntities(match[1].replace(/<[^>]+>/g, ' '))
+  const raw = match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1');
+  return decodeEntities(raw.replace(/<[^>]+>/g, ' '))
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -45,8 +46,12 @@ export function parseComicInfo(xml) {
 
 // Deduce serie y número a partir del nombre: "One Piece v01", "Berserk 03"...
 export function inferSeries(name) {
+  // Protegemos los puntos decimales ("v1.5") antes de convertir los puntos y
+  // guiones bajos separadores en espacios.
   const original = String(name || '')
+    .replace(/(\d)\.(\d)/g, '$1\u0000$2')
     .replace(/[_\.]+/g, ' ')
+    .replace(/\u0000/g, '.')
     .replace(/\s+/g, ' ')
     .trim();
   if (!original) return null;
