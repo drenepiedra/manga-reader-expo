@@ -14,7 +14,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import IconButton from '../components/IconButton';
 import { formatLabel, isPageFormat } from '../format';
-import { loadImagePages, readDocBytes, readDocPath } from '../importer';
+import { loadImagePages, readDocBytes, readDocHeader, readDocPath } from '../importer';
 import { cachePages, readCachedPages } from '../pageCache';
 import { decodeTextSmart } from '../lib/bytes';
 import { textToHtml, wrapHtmlDocument } from '../lib/html';
@@ -22,6 +22,7 @@ import { parseEpub } from '../lib/epub';
 import { parseDocx } from '../lib/docx';
 import { parseDoc } from '../lib/doc';
 import { parseComic } from '../lib/comic';
+import { sniffArchive } from '../lib/comic';
 import { createPageUri, releasePageUri } from '../lib/pageUri';
 import { getReadingTheme } from '../lib/readingThemes';
 import HtmlView from '../readers/HtmlView';
@@ -322,7 +323,11 @@ export default function ReaderScreen({
         } else if (doc.format === 'cbz' || doc.format === 'cbr') {
           sources = await readCachedPages(doc);
           if (!sources) {
-            const comic = await parseComic(await readDocBytes(doc, 0), readDocPath(doc));
+            const path = readDocPath(doc);
+            const header = await readDocHeader(doc, 0, 8);
+            const kind = sniffArchive(header);
+            const value = kind === 'zip' || !path ? await readDocBytes(doc, 0) : null;
+            const comic = await parseComic(value, path, kind);
             sources = comic.pages;
             cachePages(doc, sources)
               .then((manifest) => {

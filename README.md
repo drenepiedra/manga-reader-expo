@@ -25,9 +25,48 @@ npm start
 
 y escanea el código QR con **Expo Go**, o pulsa `i` / `a` para el simulador.
 
+## Pruebas y verificación antes de compilar
+
+La app incluye una batería de pruebas (utilidades, lectores de PDF/EPUB/DOCX/TXT/CBZ,
+almacenamiento, importación, navegación, pantallas y configuración). **No hace falta compilar
+para saber si algo está roto:**
+
+```bash
+npm test              # tests de móvil/native (Jest + jest-expo)
+npm run test:web      # tests de la variante web (jsdom)
+npm run test:all      # ambas baterías
+npm run test:coverage # cobertura
+```
+
+Antes de compilar, ejecuta la verificación completa:
+
+```bash
+npm run verify          # Node, archivos, configuración + todos los tests
+npm run verify:web      # lo anterior + bundle web real con Metro
+npm run verify:android  # lo anterior + bundle Android con Metro (sin Gradle)
+npm run verify:ios      # lo anterior + bundle iOS con Metro (sin Xcode)
+npm run verify:all      # los tres bundles
+```
+
+`npm run android` y `npm run ios` ejecutan automáticamente `verify:android` / `verify:ios`
+antes de lanzar Gradle o Xcode. Si un test, un import o el bundle falla, **la compilación se
+detiene antes de empezar** y verás el error real en la terminal.
+
+La verificación incluye:
+
+- Node >= 22.13 y archivos/recursos obligatorios (iconos, PDF.js, motor RAR, PWA).
+- `app.json`, `eas.json`, `package.json` y manifiesto PWA válidos.
+- Que todos los archivos JavaScript compilen y que sus imports relativos existan.
+- Que las dependencias importadas estén declaradas en `package.json`.
+- Que cada módulo `.native.js` tenga su pareja `.web.js`.
+- Tests funcionales de los lectores, la biblioteca, los ajustes y las páginas legales.
+- Un bundle real de Metro por plataforma (detecta errores de Babel/imports que los tests
+  unitarios no ven).
+
 Para compilar las builds de tienda:
 
 ```bash
+npm run verify:all
 npx eas-cli login
 npx eas-cli init
 npx eas-cli build --platform all --profile production
@@ -41,8 +80,9 @@ Ya hay un APK **release standalone** generado en:
 builds/manga-reader-1.0.0-arm64.apk
 ```
 
-La compilación más reciente también está como `builds/manga-reader-1.0.0-arm64-v2.apk` y
-`builds/manga-reader-1.0.0-arm64-fixed.apk` para evitar descargas antiguas en caché.
+La compilación más reciente también está como `builds/manga-reader-1.0.0-arm64-v3.apk`,
+`builds/manga-reader-1.0.0-arm64-v2.apk` y `builds/manga-reader-1.0.0-arm64-fixed.apk` para evitar
+descargas antiguas en caché.
 
 - Versión 1.0.0, package `com.drenepiedra.mangareader`.
 - 35.4 MB, **arm64-v8a** (la mayoría de teléfonos actuales).
@@ -123,6 +163,9 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 - En móvil se extrae directamente con **junrar**, que admite RAR4, RAR5 y RAR7, sin abrir otra
   aplicación. El archivo se procesa localmente y no sale del dispositivo. Se mantiene el motor
   WebView/WASM y el motor puro como respaldos.
+- En Android, la importación copia el archivo directamente al almacenamiento de la app (sin
+  convertirlo entero a base64) y la apertura lee solo la cabecera antes de extraer, para que los
+  CBR grandes no agoten la memoria.
 - No se pueden abrir RAR cifrados con contraseña ni archivos divididos en partes (`part1`, `part2`…).
 
 ## Lectura
@@ -140,7 +183,10 @@ Páginas legales públicas: https://drenepiedra.github.io/manga-reader-legal/
 
 ## Biblioteca
 
-- **Portadas reales** de cada archivo, generadas y guardadas localmente.
+- **Portadas reales** de cada archivo, generadas y guardadas localmente como archivos de imagen
+  (no como base64), incluidas portadas nativas de PDF, CBR y DOCX en Android.
+- **Hojas y menús** con animación propia y margen inferior de seguridad para no quedar debajo de
+  la barra de navegación del teléfono.
 - **Ordenar** por recientes, título, tamaño o formato.
 - **Filtrar** por favoritos, cómic, PDF, EPUB, documentos, imágenes y colecciones.
 - **Favoritos**.
@@ -181,6 +227,10 @@ invalidar la caché anterior.
 ## Estructura
 
 - `App.js`: estado global (biblioteca, progreso, colecciones y ajustes) y navegación por pila.
+- `__tests__/`: pruebas de lógica, lectores, almacenamiento, pantallas, configuración e integridad
+  del proyecto. `__tests__/web/`: pruebas de la variante web.
+- `jest.config.js`, `jest.web.config.js`, `jest.setup.js`: configuración de las dos baterías.
+- `scripts/verify-project.mjs`: verificación previa a compilar (tests + bundles de Metro).
 - `src/importer.js`: importación, agrupación de imágenes y almacenamiento de archivos.
 - `src/covers.js`: generación y caché de portadas.
 - `src/pageCache.js`: caché de páginas extraídas de CBZ/CBR.

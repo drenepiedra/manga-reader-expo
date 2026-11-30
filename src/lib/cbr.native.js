@@ -1,6 +1,7 @@
 import * as FileSystem from 'expo-file-system/legacy';
+import { Platform } from 'react-native';
 import { pagesFromExtracted } from './archive';
-import { decodeTextSmart } from './bytes';
+import { decodeTextSmart, fromBase64 } from './bytes';
 import { parseComicInfo } from './comicInfo';
 import { bytesFromUri } from '../fileStore';
 import MangaTools, { fileUri, localPath } from './mangaTools';
@@ -28,6 +29,11 @@ async function extractWithNative(filePath, mode) {
     throw new Error('El extractor nativo de CBR no está disponible.');
   }
 
+  // junrar usa java.time/java.nio.file, disponibles desde Android 8 (API 26).
+  if (Platform.OS === 'android' && Number(Platform.Version) < 26) {
+    throw new Error('El extractor nativo de CBR requiere Android 8 o superior.');
+  }
+
   const directory = `${FileSystem.cacheDirectory}manga-rar/${Date.now()}_${Math.random()
     .toString(36)
     .slice(2, 8)}/`;
@@ -47,8 +53,14 @@ async function extractWithNative(filePath, mode) {
   }
 }
 
+async function readPathBytes(filePath) {
+  const base64 = await FileSystem.readAsStringAsync(filePath, { encoding: 'base64' });
+  return fromBase64(base64);
+}
+
 export function parseCbr(arrayBuffer, filePath = null) {
   const task = queue.then(async () => {
+    let buffer = arrayBuffer;
     let nativeError = null;
     let webviewError = null;
 
@@ -64,17 +76,28 @@ export function parseCbr(arrayBuffer, filePath = null) {
       }
     }
 
-    try {
-      const files = await extractWithRarWebView(arrayBuffer, 'all');
-      if (!files.length) throw new Error('El RAR no contiene imágenes compatibles.');
-      const pages = pagesFromExtracted(toEntries(files), 'El CBR');
-      return { pages, count: pages.length };
-    } catch (error) {
-      webviewError = error;
+    if (!buffer && filePath) {
+      try {
+        buffer = await readPathBytes(filePath);
+      } catch (error) {
+        buffer = null;
+      }
+    }
+
+    if (buffer) {
+      try {
+        const files = await extractWithRarWebView(buffer, 'all');
+        if (!files.length) throw new Error('El RAR no contiene imágenes compatibles.');
+        const pages = pagesFromExtracted(toEntries(files), 'El CBR');
+        return { pages, count: pages.length };
+      } catch (error) {
+        webviewError = error;
+      }
     }
 
     try {
-      return parseCbrPure(arrayBuffer);
+      if (!buffer) throw new Error('No se pudo leer el archivo CBR.');
+      return parseCbrPure(buffer);
     } catch (pureError) {
       const messages = [
         nativeError?.message,
@@ -93,24 +116,29 @@ export function parseCbr(arrayBuffer, filePath = null) {
 // Extrae solo la primera imagen del RAR para usarla como portada.
 export function extractCbrCover(arrayBuffer, filePath = null) {
   const task = queue.then(async () => {
+    let buffer = arrayBuffer;
+
     if (filePath) {
       try {
         const entries = await extractWithNative(filePath, 'first');
         if (entries.length) return { name: entries[0].name, bytes: entries[0].bytes };
       } catch (error) {
-        // Respaldo WebView/puro.
+        // Sin portada nativa: no leemos el CBR completo solo para la portada.
       }
     }
 
+    if (!buffer) return null;
+
     try {
-      const files = await extractWithRarWebView(arrayBuffer, 'first');
+      const files = await extractWithRarWebView(buffer, 'first');
       if (files.length) {
         return { name: files[0].name, bytes: files[0].bytes };
       }
     } catch (error) {
       // Respaldo puro (RAR4).
     }
-    return extractCbrCoverPure(arrayBuffer);
+
+    return extractCbrCoverPure(buffer);
   });
   queue = task.catch(() => null);
   return task;
@@ -119,6 +147,8 @@ export function extractCbrCover(arrayBuffer, filePath = null) {
 // Lee ComicInfo.xml sin extraer las imágenes.
 export function extractCbrComicInfo(arrayBuffer, filePath = null) {
   const task = queue.then(async () => {
+    let buffer = arrayBuffer;
+
     if (filePath) {
       try {
         const entries = await extractWithNative(filePath, 'comicInfo');
@@ -126,19 +156,21 @@ export function extractCbrComicInfo(arrayBuffer, filePath = null) {
           return parseComicInfo(decodeTextSmart(entries[0].bytes));
         }
       } catch (error) {
-        // Respaldo WebView/puro.
+        // Sin metadatos nativos: no leemos el CBR completo solo para el XML.
       }
     }
 
+    if (!buffer) return null;
+
     try {
-      const files = await extractWithRarWebView(arrayBuffer, 'comicInfo');
+      const files = await extractWithRarWebView(buffer, 'comicInfo');
       if (files.length) {
         return parseComicInfo(decodeTextSmart(files[0].bytes));
       }
     } catch (error) {
       // Respaldo puro (RAR4).
     }
-    return extractCbrComicInfoPure(arrayBuffer);
+    return extractCbrComicInfoPure(buffer);
   });
   queue = task.catch(() => null);
   return task;

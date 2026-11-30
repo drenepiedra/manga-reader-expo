@@ -1,5 +1,5 @@
 import { deleteCacheFile, getCacheFile, putCacheFile } from './fileStore';
-import { readDocBytes, readDocPath } from './importer';
+import { readDocBytes, readDocHeader, readDocPath } from './importer';
 import { decodeTextSmart, encodeUtf8 } from './lib/bytes';
 import { sniffArchive } from './lib/comic';
 import { extractCbrCover } from './lib/cbr';
@@ -28,32 +28,41 @@ async function generateCover(doc) {
       return await makePdfThumbnail(path ? null : await readDocBytes(doc, 0), path);
     }
 
-    const buffer = await readDocBytes(doc, 0);
+    const path = readDocPath(doc);
+    let buffer = null;
     let source = null;
 
     if (doc.format === 'images') {
+      buffer = await readDocBytes(doc, 0);
       const file = doc.files[0];
       source = {
         bytes: buffer,
         mime: file.mime || imageMimeFor(file.name) || detectImageMime(buffer),
       };
     } else if (doc.format === 'cbz' || doc.format === 'cbr') {
-      const kind = sniffArchive(buffer);
-      if (kind === 'rar') {
-        source = await extractCbrCover(buffer, readDocPath(doc));
+      const kind = sniffArchive(await readDocHeader(doc, 0, 8));
+      if (kind === 'rar' && path) {
+        source = await extractCbrCover(null, path);
       } else {
-        source = await coverFromZip(buffer);
+        buffer = await readDocBytes(doc, 0);
+        if (kind === 'rar') {
+          source = await extractCbrCover(buffer, path);
+        } else {
+          source = await coverFromZip(buffer);
+        }
       }
     } else if (doc.format === 'epub') {
+      buffer = await readDocBytes(doc, 0);
       source = await coverFromEpub(buffer);
     } else if (doc.format === 'docx') {
+      buffer = await readDocBytes(doc, 0);
       try {
         source = await coverFromDocx(buffer);
       } catch (error) {
         source = null;
       }
       if (!source) {
-        source = await makeDocxCover(readDocPath(doc));
+        source = await makeDocxCover(path);
       }
     } else {
       return null;

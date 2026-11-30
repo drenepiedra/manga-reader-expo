@@ -54,6 +54,20 @@ export async function putFile(key, bytes) {
   await runTransaction(db, 'readwrite', (store) => store.put(copy.buffer, key));
 }
 
+export async function putFileFromUri() {
+  throw new Error('La copia directa solo está disponible en la app móvil.');
+}
+
+export async function readFileHeader(key, length = 16) {
+  const bytes = await getFile(key);
+  return bytes ? bytes.subarray(0, length) : new Uint8Array(0);
+}
+
+export async function readUriHeader(uri, length = 16) {
+  const bytes = await bytesFromUri(uri);
+  return bytes.subarray(0, length);
+}
+
 export async function getFile(key) {
   const db = await getDb();
   if (!db) {

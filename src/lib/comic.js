@@ -19,11 +19,14 @@ export function sniffArchive(value) {
   return 'unknown';
 }
 
-export async function parseComic(value, filePath = null) {
-  const kind = sniffArchive(value);
-  if (kind === 'zip') return parseCbz(value);
-  if (kind === 'rar') return parseCbr(value, filePath);
-  if (kind === '7z') {
+export async function parseComic(value, filePath = null, kind = null) {
+  const actual = kind || sniffArchive(value);
+  if (actual === 'zip') {
+    if (!value) throw new Error('El archivo CBZ no está disponible.');
+    return parseCbz(value);
+  }
+  if (actual === 'rar') return parseCbr(value, filePath);
+  if (actual === '7z') {
     throw new Error(
       'Este archivo es un 7z, no un RAR/ZIP. Extrae las imágenes y vuelve a empaquetarlas como CBZ (ZIP) para poder leerlo.'
     );

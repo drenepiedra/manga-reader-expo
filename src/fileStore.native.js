@@ -29,6 +29,32 @@ export async function putFile(key, bytes) {
   });
 }
 
+export async function putFileFromUri(key, uri) {
+  await ensureRoot();
+  const destination = pathFor(key);
+  await FileSystem.copyAsync({ from: uri, to: destination });
+  const info = await FileSystem.getInfoAsync(destination);
+  return Number(info.size) || 0;
+}
+
+export async function readFileHeader(key, length = 16) {
+  const base64 = await FileSystem.readAsStringAsync(pathFor(key), {
+    encoding: 'base64',
+    position: 0,
+    length,
+  });
+  return fromBase64(base64);
+}
+
+export async function readUriHeader(uri, length = 16) {
+  const base64 = await FileSystem.readAsStringAsync(uri, {
+    encoding: 'base64',
+    position: 0,
+    length,
+  });
+  return fromBase64(base64);
+}
+
 export async function getFile(key) {
   const base64 = await FileSystem.readAsStringAsync(pathFor(key), { encoding: 'base64' });
   return fromBase64(base64);

@@ -1,5 +1,13 @@
 import { pickLocalFiles } from './localFiles';
-import { deleteFile, getFile, getFilePath, putFile } from './fileStore';
+import {
+  deleteFile,
+  getFile,
+  getFilePath,
+  putFile,
+  putFileFromUri,
+  readFileHeader,
+  readUriHeader,
+} from './fileStore';
 import { formatOf, imageMimeFor, isImageFormat } from './format';
 import { naturalCompare, nameWithoutExt } from './lib/paths';
 import { toUint8 } from './lib/bytes';
@@ -14,15 +22,31 @@ function createId() {
 }
 
 async function storeAsset(docId, index, asset) {
-  const bytes = toUint8(await asset.read());
-  if (!bytes.length) throw new Error('El archivo está vacío.');
   const key = `${docId}:${index}`;
-  await putFile(key, bytes);
+  let size = 0;
+
+  // En Android, DocumentPicker ya deja el archivo en caché. Copiarlo
+  // directamente evita leer y convertir a base64 archivos CBR grandes.
+  if (asset.uri) {
+    try {
+      size = await putFileFromUri(key, asset.uri);
+    } catch (error) {
+      size = 0;
+    }
+  }
+
+  if (!size) {
+    const bytes = toUint8(await asset.read());
+    if (!bytes.length) throw new Error('El archivo está vacío.');
+    await putFile(key, bytes);
+    size = bytes.length;
+  }
+
   return {
     key,
     name: asset.name,
     mime: asset.mime || '',
-    size: bytes.length,
+    size,
   };
 }
 
@@ -38,6 +62,18 @@ function buildDoc({ id, format, title, fileName, files, addedAt }) {
   };
 }
 
+function formatFromMagic(bytes) {
+  if (!bytes || bytes.length < 4) return null;
+  if (bytes[0] === 0x52 && bytes[1] === 0x61 && bytes[2] === 0x72 && bytes[3] === 0x21) {
+    return 'cbr';
+  }
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b) return 'cbz';
+  if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+    return 'pdf';
+  }
+  return null;
+}
+
 export async function importAssets(assets) {
   const list = (assets || []).filter(Boolean);
   const docs = [];
@@ -45,7 +81,14 @@ export async function importAssets(assets) {
   const images = [];
 
   for (const asset of list) {
-    const format = formatOf(asset.name, asset.mime);
+    let format = formatOf(asset.name, asset.mime);
+    if (!format && asset.uri) {
+      try {
+        format = formatFromMagic(await readUriHeader(asset.uri, 8));
+      } catch (error) {
+        format = null;
+      }
+    }
     if (!format) {
       skipped.push({ name: asset.name, reason: 'Formato no compatible' });
       continue;
@@ -126,6 +169,15 @@ export async function readDocBytes(doc, index = 0) {
 export function readDocPath(doc, index = 0) {
   if (!doc || !doc.files || !doc.files[index]) return null;
   return getFilePath(doc.files[index].key);
+}
+
+export async function readDocHeader(doc, index = 0, length = 8) {
+  if (!doc || !doc.files || !doc.files[index]) return new Uint8Array(0);
+  try {
+    return await readFileHeader(doc.files[index].key, length);
+  } catch (error) {
+    return (await readDocBytes(doc, index)).subarray(0, length);
+  }
 }
 
 export async function deleteDocumentFiles(doc) {

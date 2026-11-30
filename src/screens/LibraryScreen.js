@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -135,8 +135,37 @@ export default function LibraryScreen({
   const [groupSeries, setGroupSeriesState] = useState(LIBRARY_UI.groupSeries);
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState(() => new Set());
-  const [sheet, setSheet] = useState(null);
+  const [sheet, setSheetState] = useState(null);
+  const sheetRef = useRef(sheet);
+  const sheetTimer = useRef(null);
   const [newCollection, setNewCollection] = useState('');
+
+  sheetRef.current = sheet;
+
+  // Al pasar de un modal a otro, esperamos a que termine la animación de
+  // cierre antes de abrir el siguiente para que no se superpongan.
+  const setSheet = (next) => {
+    if (sheetTimer.current) {
+      clearTimeout(sheetTimer.current);
+      sheetTimer.current = null;
+    }
+    if (next && sheetRef.current) {
+      setSheetState(null);
+      sheetTimer.current = setTimeout(() => {
+        sheetTimer.current = null;
+        setSheetState(next);
+      }, 200);
+    } else {
+      setSheetState(next);
+    }
+  };
+
+  useEffect(
+    () => () => {
+      if (sheetTimer.current) clearTimeout(sheetTimer.current);
+    },
+    []
+  );
 
   const setFilter = (value) => {
     LIBRARY_UI.filter = value;

@@ -14,6 +14,7 @@ export async function pickLocalFiles({ multiple = true } = {}) {
     name: asset.name,
     size: asset.size || 0,
     mime: asset.mimeType || '',
+    uri: asset.uri,
     read: () => bytesFromUri(asset.uri),
   }));
 }

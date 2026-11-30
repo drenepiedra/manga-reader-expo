@@ -24,43 +24,59 @@ class MangaToolsModule : Module() {
     Name("MangaTools")
 
     AsyncFunction("extractRar") { filePath: String, outputDir: String, mode: String ->
-      extractRar(filePath, outputDir, mode)
+      try {
+        extractRar(filePath, outputDir, mode)
+      } catch (error: Throwable) {
+        throw Exception(error.message ?: "No se pudo extraer el CBR.")
+      }
     }
 
     AsyncFunction("docxText") { filePath: String ->
-      val xml = readZipEntry(File(localPath(filePath)), "word/document.xml")
-        ?: throw Exception("El DOCX no contiene word/document.xml.")
-      extractDocxText(xml)
+      try {
+        val xml = readZipEntry(File(localPath(filePath)), "word/document.xml")
+          ?: throw Exception("El DOCX no contiene word/document.xml.")
+        extractDocxText(xml)
+      } catch (error: Throwable) {
+        throw Exception(error.message ?: "No se pudo leer el DOCX.")
+      }
     }
 
     AsyncFunction("docxCover") { filePath: String, outputDir: String ->
-      val input = File(localPath(filePath))
-      val outDir = File(localPath(outputDir))
-      if (!outDir.exists() && !outDir.mkdirs()) {
-        throw Exception("No se pudo crear la carpeta temporal del DOCX.")
-      }
-
-      var result: Map<String, Any>? = null
-      ZipInputStream(BufferedInputStream(FileInputStream(input))).use { zip ->
-        while (true) {
-          val entry = zip.nextEntry ?: break
-          if (entry.isDirectory) continue
-          val lower = entry.name.lowercase()
-          val extension = lower.substringAfterLast('.', "").filter { it.isLetterOrDigit() }
-          if (!lower.startsWith("word/media/") || !isImageExtension(extension)) continue
-
-          val output = File(outDir, "docx_cover.$extension")
-          FileOutputStream(output).use { stream -> zip.copyTo(stream) }
-          result = mapOf("name" to entry.name, "path" to output.absolutePath, "size" to output.length())
-          break
+      try {
+        val input = File(localPath(filePath))
+        val outDir = File(localPath(outputDir))
+        if (!outDir.exists() && !outDir.mkdirs()) {
+          throw Exception("No se pudo crear la carpeta temporal del DOCX.")
         }
-      }
 
-      result ?: throw Exception("El DOCX no contiene imágenes de portada.")
+        var result: Map<String, Any>? = null
+        ZipInputStream(BufferedInputStream(FileInputStream(input))).use { zip ->
+          while (true) {
+            val entry = zip.nextEntry ?: break
+            if (entry.isDirectory) continue
+            val lower = entry.name.lowercase()
+            val extension = lower.substringAfterLast('.', "").filter { it.isLetterOrDigit() }
+            if (!lower.startsWith("word/media/") || !isImageExtension(extension)) continue
+
+            val output = File(outDir, "docx_cover.$extension")
+            FileOutputStream(output).use { stream -> zip.copyTo(stream) }
+            result = mapOf("name" to entry.name, "path" to output.absolutePath, "size" to output.length())
+            break
+          }
+        }
+
+        result ?: throw Exception("El DOCX no contiene imágenes de portada.")
+      } catch (error: Throwable) {
+        throw Exception(error.message ?: "No se pudo extraer la portada del DOCX.")
+      }
     }
 
     AsyncFunction("pdfThumbnail") { filePath: String, outputPath: String, maxWidth: Int ->
-      renderPdfThumbnail(filePath, outputPath, maxWidth)
+      try {
+        renderPdfThumbnail(filePath, outputPath, maxWidth)
+      } catch (error: Throwable) {
+        throw Exception(error.message ?: "No se pudo generar la portada del PDF.")
+      }
     }
   }
 
