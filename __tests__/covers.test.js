@@ -6,6 +6,7 @@ const mockFileStore = {
 
 const mockImporter = {
   readDocBytes: jest.fn(),
+  readDocHeader: jest.fn(),
   readDocPath: jest.fn(),
 };
 
@@ -54,6 +55,7 @@ describe('covers', () => {
     mockFileStore.putCacheFile.mockResolvedValue(undefined);
     mockFileStore.deleteCacheFile.mockResolvedValue(undefined);
     mockImporter.readDocBytes.mockResolvedValue(PNG_BYTES);
+    mockImporter.readDocHeader.mockResolvedValue(Uint8Array.from([0x50, 0x4b, 0x03, 0x04]));
     mockImporter.readDocPath.mockReturnValue('/files/doc1.bin');
     mockThumb.isCoverAvailable.mockResolvedValue(true);
     mockThumb.makeThumbnail.mockResolvedValue('data:image/jpeg;base64,NUEVA');
@@ -120,6 +122,7 @@ describe('covers', () => {
   it('genera portada desde un CBR (RAR)', async () => {
     const doc = { ...DOC_BASE, format: 'cbr', files: [{ key: 'doc1:0' }] };
     mockImporter.readDocBytes.mockResolvedValue(Uint8Array.from([0x52, 0x61, 0x72, 0x21]));
+    mockImporter.readDocHeader.mockResolvedValue(Uint8Array.from([0x52, 0x61, 0x72, 0x21]));
 
     await covers.loadCover(doc);
 
@@ -208,7 +211,8 @@ describe('covers', () => {
   });
 
   it('cachea null para no reintentar en cada render', async () => {
-    const doc = { ...DOC_BASE, format: 'txt' };
+    const doc = { ...DOC_BASE };
+    mockImporter.readDocBytes.mockResolvedValue(new Uint8Array(0));
     await covers.loadCover(doc);
     await covers.loadCover(doc);
     expect(mockImporter.readDocBytes).toHaveBeenCalledTimes(1);

@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  FlatList,
   Image,
   Pressable,
   ScrollView,
@@ -38,9 +39,11 @@ function clamp(value, min, max) {
 }
 
 function buildDisplayPages(sources) {
+  // Las páginas extraídas de un CBR nativo ya son archivos en disco: usamos su
+  // ruta directamente para no cargar todas las imágenes en memoria a la vez.
   return sources.map((source) => ({
     name: source.name,
-    uri: createPageUri(source.bytes, source.mime),
+    uri: source.uri || createPageUri(source.bytes, source.mime),
   }));
 }
 
@@ -58,7 +61,7 @@ function PagesReader({
   doublePage,
 }) {
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef(null);
+  const listRef = useRef(null);
   const initial = clamp(initialPage || 0, 0, pages.length - 1);
   const pageRef = useRef(initial);
   const [page, setPage] = useState(initial);
@@ -72,6 +75,16 @@ function PagesReader({
   const verticalPageWidth = baseWidth;
   const verticalPageHeight = baseWidth * 1.45;
   const verticalStep = verticalPageHeight + gap;
+
+  // Agrupamos dos páginas por vista solo en modo paginado. En vertical cada
+  // elemento es una página, de modo que la lista virtualiza el resto y no
+  // decodifica cientos de imágenes a la vez.
+  const groups = useMemo(() => {
+    if (!(paged && zoom === 1)) return [];
+    const out = [];
+    for (let i = 0; i < pages.length; i += perView) out.push(pages.slice(i, i + perView));
+    return out;
+  }, [pages, paged, zoom, perView]);
 
   useEffect(() => {
     if (!paged) return;
@@ -87,13 +100,12 @@ function PagesReader({
     const target = clamp(pageRef.current, 0, pages.length - 1);
     const timer = setTimeout(() => {
       if (paged && zoom === 1) {
-        scrollRef.current?.scrollTo({
-          x: Math.floor(target / perView) * viewportWidth,
-          y: 0,
+        listRef.current?.scrollToOffset({
+          offset: Math.floor(target / perView) * viewportWidth,
           animated: false,
         });
       } else if (!paged) {
-        scrollRef.current?.scrollTo({ x: 0, y: target * verticalStep, animated: false });
+        listRef.current?.scrollToOffset({ offset: target * verticalStep, animated: false });
       }
     }, 60);
     return () => clearTimeout(timer);
@@ -125,23 +137,15 @@ function PagesReader({
     onPageChange(target);
     if (paged) {
       if (zoom === 1) {
-        scrollRef.current?.scrollTo({
-          x: Math.floor(target / perView) * viewportWidth,
-          y: 0,
+        listRef.current?.scrollToOffset({
+          offset: Math.floor(target / perView) * viewportWidth,
           animated: true,
         });
       }
     } else {
-      scrollRef.current?.scrollTo({ x: 0, y: target * verticalStep, animated: true });
+      listRef.current?.scrollToOffset({ offset: target * verticalStep, animated: true });
     }
   };
-
-  const views = [];
-  if (paged && zoom === 1) {
-    for (let i = 0; i < pages.length; i += perView) {
-      views.push(pages.slice(i, i + perView));
-    }
-  }
 
   let reader;
   if (paged && zoom > 1) {
@@ -156,19 +160,14 @@ function PagesReader({
     );
   } else if (paged) {
     reader = (
-      <ScrollView
-        ref={scrollRef}
+      <FlatList
+        ref={listRef}
+        data={groups}
         horizontal
         pagingEnabled
-        showsVerticalScrollIndicator={false}
-        showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        style={[styles.flex, rtl && { transform: [{ scaleX: -1 }] }]}
-      >
-        {views.map((group, viewIndex) => (
+        keyExtractor={(group, viewIndex) => `view-${viewIndex}`}
+        renderItem={({ item: group, index: viewIndex }) => (
           <View
-            key={`view-${viewIndex}`}
             style={{ width: viewportWidth, height: viewportHeight, flexDirection: 'row' }}
           >
             {group.map((pageItem, pageIndex) => (
@@ -191,24 +190,38 @@ function PagesReader({
             ))}
             {group.length < perView ? <View style={{ flex: perView - group.length }} /> : null}
           </View>
-        ))}
-      </ScrollView>
+        )}
+        getItemLayout={(_, index) => ({
+          length: viewportWidth,
+          offset: viewportWidth * index,
+          index,
+        })}
+        initialScrollIndex={Math.floor(initial / perView)}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+        initialNumToRender={1}
+        maxToRenderPerBatch={2}
+        windowSize={3}
+        removeClippedSubviews={false}
+        onScrollToIndexFailed={() => {}}
+        style={[styles.flex, rtl && { transform: [{ scaleX: -1 }] }]}
+      />
     );
   } else {
     reader = (
-      <ScrollView
-        ref={scrollRef}
-        showsVerticalScrollIndicator={false}
-        showsHorizontalScrollIndicator={false}
-        onScroll={handleScroll}
-        scrollEventThrottle={16}
-        style={styles.flex}
-        contentContainerStyle={{ alignItems: 'center', gap }}
-      >
-        {pages.map((pageItem, index) => (
+      <FlatList
+        ref={listRef}
+        data={pages}
+        keyExtractor={(pageItem, index) => `${pageItem.name}-${index}`}
+        renderItem={({ item: pageItem, index }) => (
           <View
-            key={`${pageItem.name}-${index}`}
-            style={{ width: verticalPageWidth, height: verticalPageHeight }}
+            style={{
+              width: verticalPageWidth,
+              height: verticalPageHeight,
+              marginBottom: gap,
+            }}
           >
             <Image
               source={{ uri: pageItem.uri }}
@@ -218,8 +231,25 @@ function PagesReader({
               accessibilityLabel={`Página ${index + 1} de ${pages.length}`}
             />
           </View>
-        ))}
-      </ScrollView>
+        )}
+        getItemLayout={(_, index) => ({
+          length: verticalStep,
+          offset: verticalStep * index,
+          index,
+        })}
+        initialScrollIndex={initial}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+        showsHorizontalScrollIndicator={false}
+        style={styles.flex}
+        contentContainerStyle={{ alignItems: 'center' }}
+        initialNumToRender={3}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        removeClippedSubviews={false}
+        onScrollToIndexFailed={() => {}}
+      />
     );
   }
 

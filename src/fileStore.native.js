@@ -132,3 +132,25 @@ export async function bytesFromUri(uri) {
   const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
   return fromBase64(base64);
 }
+
+// Comprueba si un archivo (file:// o ruta) sigue existiendo. Se usa para la
+// caché de páginas extraídas de CBR: si la carpeta temporal desaparece,
+// volvemos a extraer el cómic.
+export async function fileExists(uri) {
+  if (!uri) return false;
+  try {
+    const info = await FileSystem.getInfoAsync(uri);
+    return Boolean(info.exists);
+  } catch (error) {
+    return false;
+  }
+}
+
+export async function deleteUri(uri) {
+  if (!uri) return;
+  try {
+    await FileSystem.deleteAsync(uri, { idempotent: true });
+  } catch (error) {
+    // silencioso
+  }
+}
